@@ -56,7 +56,7 @@ function ensureView(tabId) {
 }
 
 function activateView(tabId) {
-  const id = String(tabId)
+  const id = tabId === null ? null : String(tabId)
   if (!mainWindow) return
   for (const [key, view] of views) {
     if (key === id) {
@@ -75,7 +75,7 @@ ipcMain.handle('nova:navigate', async (_event, { tabId, url }) => {
   await view.webContents.loadURL(url)
   return true
 })
-ipcMain.handle('nova:activate-tab', (_event, tabId) => { if (getView(tabId)) activateView(tabId) })
+ipcMain.handle('nova:activate-tab', (_event, tabId) => { activateView(tabId) })
 ipcMain.handle('nova:close-tab', (_event, tabId) => {
   const id = String(tabId)
   const view = views.get(id)
