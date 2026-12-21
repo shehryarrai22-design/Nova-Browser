@@ -1,0 +1,38 @@
+const { contextBridge, ipcRenderer } = require('electron')
+
+contextBridge.exposeInMainWorld('novaDesktop', {
+  isDesktop: true,
+  navigate: (tabId, url) => ipcRenderer.invoke('nova:navigate', { tabId, url }),
+  activateTab: (tabId) => ipcRenderer.invoke('nova:activate-tab', tabId),
+  closeTab: (tabId) => ipcRenderer.invoke('nova:close-tab', tabId),
+  setBounds: (bounds) => ipcRenderer.invoke('nova:set-bounds', bounds),
+  back: (tabId) => ipcRenderer.invoke('nova:back', tabId),
+  forward: (tabId) => ipcRenderer.invoke('nova:forward', tabId),
+  reload: (tabId) => ipcRenderer.invoke('nova:reload', tabId),
+  openExternal: (url) => ipcRenderer.invoke('nova:open-external', url),
+  onPageTitle: (callback) => {
+    const listener = (_event, data) => callback(data)
+    ipcRenderer.on('nova:page-title', listener)
+    return () => ipcRenderer.removeListener('nova:page-title', listener)
+  },
+  onPageUrl: (callback) => {
+    const listener = (_event, data) => callback(data)
+    ipcRenderer.on('nova:page-url', listener)
+    return () => ipcRenderer.removeListener('nova:page-url', listener)
+  },
+  onPageError: (callback) => {
+    const listener = (_event, data) => callback(data)
+    ipcRenderer.on('nova:page-error', listener)
+    return () => ipcRenderer.removeListener('nova:page-error', listener)
+  },
+  onNewTabRequest: (callback) => {
+    const listener = (_event, data) => callback(data)
+    ipcRenderer.on('nova:new-tab-request', listener)
+    return () => ipcRenderer.removeListener('nova:new-tab-request', listener)
+  },
+  onWindowResize: (callback) => {
+    const listener = () => callback()
+    ipcRenderer.on('nova:window-resized', listener)
+    return () => ipcRenderer.removeListener('nova:window-resized', listener)
+  }
+})
