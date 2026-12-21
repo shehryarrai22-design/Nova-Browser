@@ -4,7 +4,7 @@ declare global {
     novaDesktop?: {
       isDesktop: true
       navigate: (tabId: number, url: string) => Promise<boolean>
-      activateTab: (tabId: number) => Promise<void>
+      activateTab: (tabId: number | null) => Promise<void>
       closeTab: (tabId: number) => Promise<void>
       setBounds: (bounds: { x: number; y: number; width: number; height: number }) => Promise<void>
       back: (tabId: number) => Promise<void>
