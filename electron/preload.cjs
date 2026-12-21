@@ -15,6 +15,11 @@ contextBridge.exposeInMainWorld('novaDesktop', {
     ipcRenderer.on('nova:page-title', listener)
     return () => ipcRenderer.removeListener('nova:page-title', listener)
   },
+  onPageFavicon: (callback) => {
+    const listener = (_event, data) => callback(data)
+    ipcRenderer.on('nova:page-favicon', listener)
+    return () => ipcRenderer.removeListener('nova:page-favicon', listener)
+  },
   onPageUrl: (callback) => {
     const listener = (_event, data) => callback(data)
     ipcRenderer.on('nova:page-url', listener)
