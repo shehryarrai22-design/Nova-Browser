@@ -50,6 +50,16 @@ function ensureView(tabId) {
     const favicon = Array.isArray(favicons) ? favicons[0] : undefined
     if (favicon) sendToRenderer('nova:page-favicon', { tabId: id, favicon })
   })
+  // Some sites do not emit page-favicon-updated reliably; read the icon after each page load.
+  view.webContents.on('did-finish-load', async () => {
+    try {
+      const favicon = await view.webContents.executeJavaScript(`(() => {
+        const icon = document.querySelector('link[rel~="icon"], link[rel="shortcut icon"]');
+        return icon?.href || new URL('/favicon.ico', location.origin).href;
+      })()`)
+      if (favicon) sendToRenderer('nova:page-favicon', { tabId: id, favicon })
+    } catch {}
+  })
   view.webContents.on('did-navigate', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url }))
   view.webContents.on('did-navigate-in-page', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url }))
   view.webContents.on('did-fail-load', (_event, code, description, validatedURL, isMainFrame) => {
