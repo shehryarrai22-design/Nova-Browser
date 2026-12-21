@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, Clock3, Code2, Download, Globe2, History, Home, LockKeyhole, Menu, MoreHorizontal, Plus, RefreshCw, Search, Settings, ShieldCheck, Sparkles, Star, X } from 'lucide-react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, Clock3, Code2, Download, Globe2, History, Home, LockKeyhole, MoreHorizontal, Plus, RefreshCw, Search, Settings, ShieldCheck, Sparkles, Star, X } from 'lucide-react'
 import './style.css'
 
 type Tab = { id:number; title:string; url:string; kind:'home'|'page'|'history'|'bookmarks'|'settings'; stack:string[]; index:number }
@@ -26,7 +26,7 @@ export default function App() {
  const saveBookmark=()=>{if(!tab.url){setNotice('Open a website before bookmarking');return}if(bookmarks.some(b=>b.url===tab.url)){setNotice('Already in bookmarks');return}setBookmarks(old=>[{title:tab.title,url:tab.url,time:Date.now()},...old]);setNotice('Bookmark saved')}
  const openSaved=(item:Saved)=>navigate(item.url)
  const show=(kind:Tab['kind'])=>update({kind,title:kind==='history'?'History':kind==='bookmarks'?'Bookmarks':kind==='settings'?'Settings':'New tab'})
- const searchSubmit=(e:React.FormEvent)=>{e.preventDefault();navigate(query)}
+ const searchSubmit=(e:FormEvent)=>{e.preventDefault();navigate(query)}
  const currentBookmarked=bookmarks.some(b=>b.url===tab.url)
  const label=useMemo(()=>tab.url?tab.url.replace(/^https?:\/\//,''):'Search Google or enter an address',[tab.url])
  return <div className="app-shell">
