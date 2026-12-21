@@ -46,6 +46,10 @@ function ensureView(tabId) {
     return { action: 'deny' }
   })
   view.webContents.on('page-title-updated', (_event, title) => sendToRenderer('nova:page-title', { tabId: id, title }))
+  view.webContents.on('page-favicon-updated', (_event, favicons) => {
+    const favicon = Array.isArray(favicons) ? favicons[0] : undefined
+    if (favicon) sendToRenderer('nova:page-favicon', { tabId: id, favicon })
+  })
   view.webContents.on('did-navigate', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url }))
   view.webContents.on('did-navigate-in-page', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url }))
   view.webContents.on('did-fail-load', (_event, code, description, validatedURL, isMainFrame) => {
