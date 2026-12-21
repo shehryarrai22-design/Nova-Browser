@@ -18,5 +18,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check Electron main process syntax
+        run: node --check electron/main.cjs && node --check electron/preload.cjs
       - name: Build web preview
         run: npm run build
