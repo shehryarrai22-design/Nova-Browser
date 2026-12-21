@@ -11,7 +11,7 @@ export default function App() {
  const [tabs,setTabs]=useState<Tab[]>([{id:1,title:'New tab',url:'',kind:'home',stack:[],index:-1}])
  const [active,setActive]=useState(1); const [address,setAddress]=useState(''); const [query,setQuery]=useState('')
  const [history,setHistory]=useState<Saved[]>(()=>read('nova-history')); const [bookmarks,setBookmarks]=useState<Saved[]>(()=>read('nova-bookmarks'))
- const [menu,setMenu]=useState(false); const [notice,setNotice]=useState(''); const [showShortcuts,setShowShortcuts]=useState(true); const workspaceRef=useRef<HTMLElement>(null)
+ const [menu,setMenu]=useState(false); const [notice,setNotice]=useState(''); const [showShortcuts,setShowShortcuts]=useState(true); const workspaceRef=useRef<HTMLElement | null>(null)
  const tab=tabs.find(t=>t.id===active) || tabs[0]
  useEffect(()=>{setAddress(tab.url);if(window.novaDesktop)void window.novaDesktop.activateTab(tab.kind==='page'?tab.id:null)},[active,tab.url,tab.kind,tab.id])
  useEffect(()=>{if(!window.novaDesktop)return;const el=workspaceRef.current;if(!el)return;const updateBounds=()=>{const r=el.getBoundingClientRect();void window.novaDesktop?.setBounds(tab.kind==='page'?{x:r.left,y:r.top,width:r.width,height:r.height}:{x:0,y:0,width:0,height:0})};const observer=new ResizeObserver(updateBounds);observer.observe(el);const off=window.novaDesktop.onWindowResize(updateBounds);updateBounds();return()=>{observer.disconnect();off()}},[tab.kind,active])
