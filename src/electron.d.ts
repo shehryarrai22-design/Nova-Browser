@@ -12,6 +12,7 @@ declare global {
       reload: (tabId: number) => Promise<void>
       openExternal: (url: string) => Promise<void>
       onPageTitle: (callback: (data: { tabId: string; title: string }) => void) => () => void
+      onPageFavicon: (callback: (data: { tabId: string; favicon: string }) => void) => () => void
       onPageUrl: (callback: (data: { tabId: string; url: string }) => void) => () => void
       onPageError: (callback: (data: { tabId: string; description: string; url: string }) => void) => () => void
       onNewTabRequest: (callback: (data: { url: string }) => void) => () => void
