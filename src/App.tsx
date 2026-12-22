@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, Clock3, Co
 import './style.css'
 
 type Tab = { id:number; title:string; url:string; favicon?:string; kind:'home'|'page'|'history'|'bookmarks'|'downloads'|'settings'; stack:string[]; index:number }
-type DownloadRecord = { id:string; filename:string; url:string; path:string; received:number; total:number; state:string; canResume?:boolean; time?:number; speedBps?:number; sampleTime?:number; remainingSeconds?:number; percent?:number }
+type DownloadRecord = { id:string; filename:string; url:string; sourceUrl?:string; favicon?:string; path:string; received:number; total:number; state:string; canResume?:boolean; time?:number; speedBps?:number; sampleTime?:number; remainingSeconds?:number; percent?:number }
 type Saved = { title:string; url:string; time:number; favicon?:string }
 const shortcuts = [{name:'Google',url:'https://google.com',mark:'G'},{name:'YouTube',url:'https://youtube.com',mark:'▶'},{name:'Wikipedia',url:'https://wikipedia.org',mark:'W'},{name:'GitHub',url:'https://github.com',mark:'⌘'}]
 const read = (key:string):Saved[] => { try { return JSON.parse(localStorage.getItem(key)||'[]') } catch { return [] } }
