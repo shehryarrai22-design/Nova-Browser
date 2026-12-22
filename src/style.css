@@ -10,3 +10,13 @@
 .bookmarks-save{width:27px;height:26px;justify-content:center;padding:0;margin-right:3px}
 
 .bookmark-favicon{width:14px;height:14px;flex:0 0 14px;object-fit:contain;border-radius:2px}
+
+.download-list{display:flex;flex-direction:column;gap:9px}
+.download-item{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid #2c3548;border-radius:12px;background:#171e2c}
+.download-info{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.download-info b{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.download-info span{font-size:10px;color:#929eb3}
+.download-item button{border:1px solid #3a455b;background:#222b3d;color:#d9dfeb;border-radius:7px;padding:7px 10px;font-size:10px;white-space:nowrap}
+.download-item button:hover{background:#303a51}
+.download-track{height:5px;width:100%;max-width:420px;background:#30394d;border-radius:9px;overflow:hidden}
+.download-track i{display:block;height:100%;background:#8275ed;border-radius:9px;transition:width .2s}
