@@ -27,7 +27,7 @@ export default function App() {
  const goHome=()=>update({title:'New tab',url:'',kind:'home'})
  const move=(delta:number)=>{const next=tab.index+delta;if(next<0||next>=tab.stack.length)return;const url=tab.stack[next];setTabs(old=>old.map(t=>t.id===active?{...t,url,title:new URL(url).hostname,kind:'page',index:next}:t));if(window.novaDesktop)void (delta<0?window.novaDesktop.back(active):window.novaDesktop.forward(active))}
  const closeTab=(id:number)=>{if(window.novaDesktop)void window.novaDesktop.closeTab(id);if(tabs.length===1){setTabs([{id:Date.now(),title:'New tab',url:'',kind:'home',stack:[],index:-1}]);return}const next=tabs.filter(t=>t.id!==id);setTabs(next);if(active===id)setActive(next[next.length-1].id)}
- const saveBookmark=()=>{if(!tab.url){setNotice('Open a website before bookmarking');return}if(bookmarks.some(b=>b.url===tab.url)){setNotice('Already in bookmarks');return}setBookmarks(old=>[{title:tab.title,url:tab.url,time:Date.now()},...old]);setNotice('Bookmark saved')}
+ const saveBookmark=()=>{const url=tab.url||resolveAddress(address);if(!url){setNotice('Open a website first');return}const existing=bookmarks.some(b=>b.url===url);if(existing){setNotice('This page is already bookmarked');return}const title=tab.title&&tab.title!=='New tab'?tab.title:new URL(url).hostname;setBookmarks(old=>[{title,url,time:Date.now()},...old]);setNotice('Bookmark saved successfully')}
  const openSaved=(item:Saved)=>navigate(item.url)
  const show=(kind:Tab['kind'])=>update({kind,title:kind==='history'?'History':kind==='bookmarks'?'Bookmarks':kind==='settings'?'Settings':'New tab'})
  const searchSubmit=(e:FormEvent)=>{e.preventDefault();navigate(query)}
@@ -45,7 +45,7 @@ export default function App() {
     {bookmarks.length===0
       ? <span className="bookmarks-bar-empty">Saved websites will appear here</span>
       : bookmarks.slice(0,12).map(item=><button key={item.url} className="bookmark-chip" title={item.url} onClick={()=>openSaved(item)}><Globe2 size={13}/><span>{item.title}</span></button>)}
-    <button className="bookmarks-manage" onClick={()=>show('bookmarks')}>All bookmarks</button>
+    <button className="bookmarks-save" onClick={saveBookmark}><Plus size={13}/> Save page</button><button className="bookmarks-manage" onClick={()=>show('bookmarks')}>All bookmarks</button>
    </div>
    {menu&&<div className="quick-menu"><button onClick={()=>{show('history');setMenu(false)}}><History/> History</button><button onClick={()=>{show('bookmarks');setMenu(false)}}><Bookmark/> Bookmarks</button><button onClick={()=>{show('settings');setMenu(false)}}><Settings/> Settings</button><button onClick={()=>{setHistory([]);setNotice('History cleared');setMenu(false)}}><ShieldCheck/> Clear history</button></div>}
   </div>
