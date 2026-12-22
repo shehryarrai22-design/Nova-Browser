@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, ipcMain, shell, session } = require('electron')
+const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clipboard } = require('electron')
 const path = require('node:path')
 
 const views = new Map()
@@ -45,6 +45,25 @@ function ensureView(tabId) {
   view.webContents.setWindowOpenHandler(({ url }) => {
     sendToRenderer('nova:new-tab-request', { url })
     return { action: 'deny' }
+  })
+  view.webContents.on('context-menu', (_event, params) => {
+    const template = []
+    if (params.mediaType === 'image' && params.srcURL) {
+      template.push(
+        { label: 'Save image as…', click: () => view.webContents.downloadURL(params.srcURL) },
+        { label: 'Copy image address', click: () => clipboard.writeText(params.srcURL) }
+      )
+    }
+    if (params.linkURL) {
+      if (template.length) template.push({ type: 'separator' })
+      template.push({ label: 'Open link in new tab', click: () => sendToRenderer('nova:new-tab-request', { url: params.linkURL }) })
+      template.push({ label: 'Copy link address', click: () => clipboard.writeText(params.linkURL) })
+    }
+    if (params.selectionText) {
+      if (template.length) template.push({ type: 'separator' })
+      template.push({ label: 'Copy', role: 'copy' })
+    }
+    if (template.length) Menu.buildFromTemplate(template).popup({ window: mainWindow })
   })
   view.webContents.on('page-title-updated', (_event, title) => sendToRenderer('nova:page-title', { tabId: id, title }))
   view.webContents.on('page-favicon-updated', (_event, favicons) => {
