@@ -119,6 +119,9 @@ ipcMain.handle('nova:navigate', async (_event, { tabId, url }) => {
 })
 ipcMain.handle('nova:activate-tab', (_event, tabId) => { activateView(tabId) })
 ipcMain.handle('nova:close-tab', (_event, tabId) => {
+  for (const item of activeDownloads.values()) {
+    if (!item.isPaused() && !item.isDone()) item.pause()
+  }
   const id = String(tabId)
   const view = views.get(id)
   if (!view) return
