@@ -8,7 +8,34 @@
     <title>Nova Browser</title>
   </head>
   <body>
+    <div id="nova-startup" role="status" aria-live="polite">
+      <div class="nova-orbit"><span class="rocket">🚀</span><span class="alien">👾</span><span class="star">⭐</span><span class="core">✦</span></div>
+      <div class="nova-brand">nova<span>.</span></div>
+      <h2>Loading your workspace</h2>
+      <p>Getting everything ready for you</p>
+      <div class="nova-progress"><i></i></div>
+      <small>A little moment. A whole world ahead.</small>
+    </div>
+    <style>
+      #nova-startup{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#302b5c 0%,#171b2c 42%,#090d16 100%);color:#f4f2ff;font-family:Arial,sans-serif;opacity:1;transition:opacity .45s ease,visibility .45s ease}
+      #nova-startup.leaving{opacity:0;visibility:hidden;pointer-events:none}
+      #nova-startup .nova-orbit{position:relative;width:116px;height:116px;border:1px solid #8277d955;border-radius:50%;display:grid;place-items:center;margin-bottom:24px;box-shadow:0 0 45px #7165cf25}
+      #nova-startup .nova-orbit:before{content:"";position:absolute;inset:12px;border:1px dashed #a69aff66;border-radius:50%;animation:novaSpin 8s linear infinite}
+      #nova-startup .rocket,#nova-startup .alien,#nova-startup .star{position:absolute;font-size:23px;animation:novaFloat 1.5s ease-in-out infinite}
+      #nova-startup .rocket{top:-8px;left:43px}#nova-startup .alien{right:-8px;top:48px;animation-delay:.3s}#nova-startup .star{left:0;bottom:2px;font-size:18px;animation-delay:.6s}
+      #nova-startup .core{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8c7cf5,#4a3b91);font-size:27px;box-shadow:0 0 35px #8b7df188;animation:novaPulse 1.5s ease-in-out infinite}
+      #nova-startup .nova-brand{font-size:34px;font-weight:750;letter-spacing:-1.5px}#nova-startup .nova-brand span{color:#9b8cff}
+      #nova-startup h2{font-size:17px;font-weight:600;margin:14px 0 5px}#nova-startup p{font-size:12px;color:#aab2c8;margin:0}
+      #nova-startup .nova-progress{width:190px;height:3px;background:#ffffff20;border-radius:9px;overflow:hidden;margin-top:23px}
+      #nova-startup .nova-progress i{display:block;width:40%;height:100%;background:#9b8cff;border-radius:9px;animation:novaLoad 3.5s ease-in-out forwards}
+      #nova-startup small{margin-top:14px;color:#78839c;font-size:10px;letter-spacing:.3px}
+      @keyframes novaSpin{to{transform:rotate(360deg)}}@keyframes novaFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-10px) rotate(9deg)}}@keyframes novaPulse{0%,100%{transform:scale(1);box-shadow:0 0 25px #8b7df155}50%{transform:scale(1.08);box-shadow:0 0 42px #8b7df199}}@keyframes novaLoad{from{width:0}to{width:100%}}
+      @media(prefers-reduced-motion:reduce){#nova-startup *{animation:none!important}}
+    </style>
     <div id="root"></div>
+    <script>
+      window.setTimeout(function(){var splash=document.getElementById('nova-startup');if(!splash)return;splash.classList.add('leaving');window.setTimeout(function(){splash.remove()},500)},3500);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
