@@ -40,6 +40,13 @@ export default function App() {
     <form className="address-bar" onSubmit={e=>{e.preventDefault();navigate(address)}}><LockKeyhole size={14} className="lock"/><input value={address} onChange={e=>setAddress(e.target.value)} placeholder={label} aria-label="Address bar"/><button type="submit" title="Go"><Search size={17}/></button></form>
     <div className="toolbar-actions"><button onClick={saveBookmark} title="Bookmark">{currentBookmarked?<BookmarkCheck/>:<Bookmark/>}</button><button onClick={()=>show('history')} title="History"><Clock3/></button><button onClick={()=>show('bookmarks')} title="Bookmarks"><Star/></button><button onClick={()=>show('settings')} title="Settings"><Settings/></button><button className="profile" onClick={()=>setNotice('Google sign-in will be added in a later stage')}>S</button></div>
    </div>
+   <div className="bookmarks-bar" aria-label="Bookmarks bar">
+    <span className="bookmarks-bar-label"><Bookmark size={13}/> Bookmarks</span>
+    {bookmarks.length===0
+      ? <span className="bookmarks-bar-empty">Saved websites will appear here</span>
+      : bookmarks.slice(0,12).map(item=><button key={item.url} className="bookmark-chip" title={item.url} onClick={()=>openSaved(item)}><Globe2 size={13}/><span>{item.title}</span></button>)}
+    <button className="bookmarks-manage" onClick={()=>show('bookmarks')}>All bookmarks</button>
+   </div>
    {menu&&<div className="quick-menu"><button onClick={()=>{show('history');setMenu(false)}}><History/> History</button><button onClick={()=>{show('bookmarks');setMenu(false)}}><Bookmark/> Bookmarks</button><button onClick={()=>{show('settings');setMenu(false)}}><Settings/> Settings</button><button onClick={()=>{setHistory([]);setNotice('History cleared');setMenu(false)}}><ShieldCheck/> Clear history</button></div>}
   </div>
   <main className="workspace" ref={workspaceRef}>
