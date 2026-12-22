@@ -5,6 +5,7 @@ const views = new Map()
 let mainWindow
 let activeTabId = null
 let downloadSequence = 0
+const activeDownloads = new Map()
 const isDev = !app.isPackaged
 
 function sendToRenderer(channel, payload) {
@@ -133,6 +134,8 @@ ipcMain.handle('nova:set-bounds', (_event, bounds) => {
 ipcMain.handle('nova:back', (_event, tabId) => { const view = getView(tabId); if (view && view.webContents.canGoBack()) view.webContents.goBack() })
 ipcMain.handle('nova:forward', (_event, tabId) => { const view = getView(tabId); if (view && view.webContents.canGoForward()) view.webContents.goForward() })
 ipcMain.handle('nova:reload', (_event, tabId) => { const view = getView(tabId); if (view) view.webContents.reload() })
+ipcMain.handle('nova:pause-download', (_event, id) => { const item = activeDownloads.get(String(id)); if (item && !item.isPaused()) item.pause() })
+ipcMain.handle('nova:resume-download', (_event, id) => { const item = activeDownloads.get(String(id)); if (item && item.canResume()) item.resume() })
 ipcMain.handle('nova:open-download', async (_event, filePath) => {
   if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) return
   return shell.openPath(filePath)
@@ -149,6 +152,7 @@ ipcMain.handle('nova:open-external', (_event, url) => {
 app.whenReady().then(() => {
   session.defaultSession.on('will-download', (_event, item) => {
     const id = String(++downloadSequence) + '-' + Date.now()
+    activeDownloads.set(id, item)
     const publish = (state) => sendToRenderer('nova:download-update', {
       id,
       filename: item.getFilename(),
@@ -156,11 +160,12 @@ app.whenReady().then(() => {
       path: item.getSavePath(),
       received: item.getReceivedBytes(),
       total: item.getTotalBytes(),
+      canResume: item.canResume(),
       state
     })
     publish('progressing')
-    item.on('updated', (_event, state) => publish(state === 'interrupted' ? 'interrupted' : 'progressing'))
-    item.once('done', (_event, state) => publish(state))
+    item.on('updated', (_event, state) => publish(item.isPaused() ? 'paused' : state === 'interrupted' ? 'interrupted' : 'progressing'))
+    item.once('done', (_event, state) => { publish(state); activeDownloads.delete(id) })
   })
   createWindow()
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
