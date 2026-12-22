@@ -21,6 +21,7 @@ export default function App() {
  useEffect(()=>{localStorage.setItem('nova-bookmarks',JSON.stringify(bookmarks))},[bookmarks])
  useEffect(()=>{localStorage.setItem('nova-downloads',JSON.stringify(downloads))},[downloads])
  useEffect(()=>{const desktop=window.novaDesktop as any;if(!desktop?.onDownloadUpdate)return;return desktop.onDownloadUpdate((item:DownloadRecord)=>setDownloads(old=>{const now=Date.now();const previous=old.find(x=>x.id===item.id);const elapsed=previous?.sampleTime?Math.max(0.1,(now-previous.sampleTime)/1000):0;const delta=previous?Math.max(0,item.received-previous.received):0;const speedBps=elapsed>0?delta/elapsed:0;return [{...item,time:previous?.time||now,speedBps,sampleTime:now},...old.filter(x=>x.id!==item.id)].slice(0,100)}))},[])
+ useEffect(()=>{const desktop=window.novaDesktop as any;if(!desktop?.getRestoredDownloads)return;void desktop.getRestoredDownloads().then((items:DownloadRecord[])=>{if(Array.isArray(items)&&items.length)setDownloads(old=>{const ids=new Set(items.map(x=>x.id));return [...items,...old.filter(x=>!ids.has(x.id))]})}).catch(()=>{})},[])
  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),1000);return()=>window.clearInterval(timer)},[])
  useEffect(()=>{localStorage.setItem('nova-wallpaper',wallpaper)},[wallpaper])
  useEffect(()=>{if(!notice)return;const id=window.setTimeout(()=>setNotice(''),2300);return()=>window.clearTimeout(id)},[notice])
