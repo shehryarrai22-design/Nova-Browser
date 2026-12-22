@@ -32,7 +32,13 @@ function createWindow() {
   if (isDev) mainWindow.loadURL('http://127.0.0.1:5173')
   else mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'))
   mainWindow.on('resize', () => sendToRenderer('nova:window-resized'))
-  mainWindow.on('closed', () => { mainWindow = null })
+  mainWindow.on('minimize', () => {
+    if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.close()
+  })
+  mainWindow.on('closed', () => {
+    if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.close()
+    mainWindow = null
+  })
 }
 
 function getView(tabId) { return views.get(String(tabId)) }
@@ -143,6 +149,9 @@ ipcMain.handle('nova:open-downloads-popup', (_event, downloads) => {
   downloadsPopupWindow = new BrowserWindow({ width:370, height:390, x:Math.max(b.x,b.x+b.width-390), y:b.y+112, parent:mainWindow, frame:false, resizable:false, movable:false, minimizable:false, maximizable:false, fullscreenable:false, skipTaskbar:true, alwaysOnTop:true, backgroundColor:'#1b2333', webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true} })
   const initial = JSON.stringify(Array.isArray(downloads)?downloads.slice(0,5):[]).replace(/</g,'\\u003c')
   const html = '<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;background:#1b2333;color:#edf0fa;font:12px Arial;padding:14px}header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #30394d}button{border:1px solid #3a455b;background:#252e42;color:#dce2ef;border-radius:7px;padding:6px 9px;cursor:pointer}.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #2c3548}.ico{width:30px;height:30px;display:grid;place-items:center;background:#292f49;color:#a99df7;border-radius:9px}.info{min-width:0;flex:1}.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status{color:#9aa6bb;font-size:11px;margin-top:5px}.empty{text-align:center;color:#98a3b8;padding:32px 5px}</style></head><body><header><b>Recent downloads</b><button id="all">See all</button></header><div id="items"></div><script>const rows='+initial+';function status(x){return x.state==="completed"?"Completed":x.state==="paused"?"Paused":x.state==="interrupted"?"Interrupted":x.total>0?(x.received/1048576).toFixed(1)+" MB of "+(x.total/1048576).toFixed(1)+" MB":"Downloading…"}function render(){const root=document.getElementById("items");root.innerHTML="";if(!rows.length){root.innerHTML="<div class=empty>No downloads yet</div>";return}rows.slice(0,5).forEach(x=>{const el=document.createElement("div");el.className="item";const ico=document.createElement("div");ico.className="ico";ico.textContent="↓";const info=document.createElement("div");info.className="info";const name=document.createElement("div");name.className="name";name.textContent=x.filename;const st=document.createElement("div");st.className="status";st.textContent=status(x);info.append(name,st);el.append(ico,info);if(x.state==="completed"&&x.path){const btn=document.createElement("button");btn.textContent="Open";btn.onclick=()=>window.novaDesktop.openDownload(x.path);el.append(btn)}root.append(el)})}render();document.getElementById("all").onclick=()=>window.novaDesktop.showDownloadsPage();window.novaDesktop.onDownloadUpdate(item=>{const i=rows.findIndex(x=>x.id===item.id);if(i>=0)rows[i]=Object.assign(rows[i],item);else rows.unshift(item);render()});</script></body></html>'
+  downloadsPopupWindow.on('blur', () => {
+    if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.close()
+  })
   downloadsPopupWindow.on('closed',()=>{downloadsPopupWindow=null})
   downloadsPopupWindow.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html))
 })
