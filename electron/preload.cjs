@@ -10,6 +10,14 @@ contextBridge.exposeInMainWorld('novaDesktop', {
   forward: (tabId) => ipcRenderer.invoke('nova:forward', tabId),
   reload: (tabId) => ipcRenderer.invoke('nova:reload', tabId),
   openExternal: (url) => ipcRenderer.invoke('nova:open-external', url),
+  openDownload: (filePath) => ipcRenderer.invoke('nova:open-download', filePath),
+  showDownload: (filePath) => ipcRenderer.invoke('nova:show-download', filePath),
+  openDownloadsFolder: () => ipcRenderer.invoke('nova:open-downloads-folder'),
+  onDownloadUpdate: (callback) => {
+    const listener = (_event, data) => callback(data)
+    ipcRenderer.on('nova:download-update', listener)
+    return () => ipcRenderer.removeListener('nova:download-update', listener)
+  },
   onPageTitle: (callback) => {
     const listener = (_event, data) => callback(data)
     ipcRenderer.on('nova:page-title', listener)
