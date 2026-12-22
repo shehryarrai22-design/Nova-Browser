@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, ChevronDown, Clock3, Co
 import './style.css'
 
 type Tab = { id:number; title:string; url:string; favicon?:string; kind:'home'|'page'|'history'|'bookmarks'|'settings'; stack:string[]; index:number }
-type Saved = { title:string; url:string; time:number }
+type Saved = { title:string; url:string; time:number; favicon?:string }
 const shortcuts = [{name:'Google',url:'https://google.com',mark:'G'},{name:'YouTube',url:'https://youtube.com',mark:'▶'},{name:'Wikipedia',url:'https://wikipedia.org',mark:'W'},{name:'GitHub',url:'https://github.com',mark:'⌘'}]
 const read = (key:string):Saved[] => { try { return JSON.parse(localStorage.getItem(key)||'[]') } catch { return [] } }
 function resolveAddress(value:string) { const q=value.trim(); if(!q)return ''; if(/^https?:\/\//i.test(q))return q; if(/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(q))return 'https://'+q; return 'https://www.google.com/search?q='+encodeURIComponent(q) }
@@ -27,7 +27,7 @@ export default function App() {
  const goHome=()=>update({title:'New tab',url:'',kind:'home'})
  const move=(delta:number)=>{const next=tab.index+delta;if(next<0||next>=tab.stack.length)return;const url=tab.stack[next];setTabs(old=>old.map(t=>t.id===active?{...t,url,title:new URL(url).hostname,kind:'page',index:next}:t));if(window.novaDesktop)void (delta<0?window.novaDesktop.back(active):window.novaDesktop.forward(active))}
  const closeTab=(id:number)=>{if(window.novaDesktop)void window.novaDesktop.closeTab(id);if(tabs.length===1){setTabs([{id:Date.now(),title:'New tab',url:'',kind:'home',stack:[],index:-1}]);return}const next=tabs.filter(t=>t.id!==id);setTabs(next);if(active===id)setActive(next[next.length-1].id)}
- const saveBookmark=()=>{const url=tab.url||resolveAddress(address);if(!url){setNotice('Open a website first');return}const existing=bookmarks.some(b=>b.url===url);if(existing){setNotice('This page is already bookmarked');return}const title=tab.title&&tab.title!=='New tab'?tab.title:new URL(url).hostname;setBookmarks(old=>[{title,url,time:Date.now()},...old]);setNotice('Bookmark saved successfully')}
+ const saveBookmark=()=>{const url=tab.url||resolveAddress(address);if(!url){setNotice('Open a website first');return}const existing=bookmarks.some(b=>b.url===url);if(existing){setNotice('This page is already bookmarked');return}const title=tab.title&&tab.title!=='New tab'?tab.title:new URL(url).hostname;const favicon=tab.favicon||`https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32`;setBookmarks(old=>[{title,url,time:Date.now(),favicon},...old]);setNotice('Bookmark saved successfully')}
  const openSaved=(item:Saved)=>navigate(item.url)
  const show=(kind:Tab['kind'])=>update({kind,title:kind==='history'?'History':kind==='bookmarks'?'Bookmarks':kind==='settings'?'Settings':'New tab'})
  const searchSubmit=(e:FormEvent)=>{e.preventDefault();navigate(query)}
@@ -42,7 +42,7 @@ export default function App() {
    </div>
    <div className="bookmarks-bar" aria-label="Bookmarks bar">
     <button className="bookmarks-save" onClick={saveBookmark} title="Add bookmark" aria-label="Add bookmark"><Plus size={15}/></button>
-    {bookmarks.slice(0,12).map(item=><button key={item.url} className="bookmark-chip" title={item.url} onClick={()=>openSaved(item)}><Globe2 size={13}/><span>{item.title}</span></button>)}
+    {bookmarks.slice(0,12).map(item=><button key={item.url} className="bookmark-chip" title={item.url} onClick={()=>openSaved(item)}><img className="bookmark-favicon" src={item.favicon||`https://www.google.com/s2/favicons?domain=${new URL(item.url).hostname}&sz=32`} alt=""/><span>{item.title}</span></button>)}
    </div>
    {menu&&<div className="quick-menu"><button onClick={()=>{show('history');setMenu(false)}}><History/> History</button><button onClick={()=>{show('bookmarks');setMenu(false)}}><Bookmark/> Bookmarks</button><button onClick={()=>{show('settings');setMenu(false)}}><Settings/> Settings</button><button onClick={()=>{setHistory([]);setNotice('History cleared');setMenu(false)}}><ShieldCheck/> Clear history</button></div>}
   </div>
