@@ -174,29 +174,12 @@ ipcMain.handle('nova:pause-download', (_event, id) => { const item = activeDownl
 ipcMain.handle('nova:get-restored-downloads', () => Object.values(savedDownloads).map(meta => ({ id:meta.id, filename:meta.filename || path.basename(meta.path), url:meta.urlChain?.[meta.urlChain.length-1] || '', path:meta.path, received:meta.offset || 0, total:meta.length || 0, canResume:true, state:'interrupted' })))
 ipcMain.handle('nova:resume-download', (_event, id) => {
   const key = String(id)
-  const existing = activeDownloads.get(key)
-  if (existing && existing.canResume()) { existing.resume(); return true }
+  const item = activeDownloads.get(key)
+  if (item && item.canResume()) { item.resume(); return true }
   const meta = savedDownloads[key]
   if (!meta) return false
-  try {
-    const item = session.defaultSession.createInterruptedDownload(meta)
-    activeDownloads.set(key, item)
-    const publish = state => {
-      downloadMetadata(item, key)
-      const payload = { id:key, filename:item.getFilename(), url:item.getURL(), path:item.getSavePath(), received:item.getReceivedBytes(), total:item.getTotalBytes(), canResume:item.canResume(), state }
-      sendToRenderer('nova:download-update', payload)
-      if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.webContents.send('nova:download-update', payload)
-    }
-    item.on('updated', (_event, state) => publish(item.isPaused() ? 'paused' : state === 'interrupted' ? 'interrupted' : 'progressing'))
-    item.once('done', (_event, state) => {
-      if (state === 'completed') { delete savedDownloads[key]; persistDownloads() }
-      else downloadMetadata(item, key)
-      publish(state)
-      activeDownloads.delete(key)
-    })
-    item.resume()
-    return true
-  } catch (error) { console.error('Could not restore download:', error); return false }
+  try { session.defaultSession.createInterruptedDownload(meta); return true }
+  catch (error) { console.error('Could not restore download:', error); return false }
 })
 ipcMain.handle('nova:open-download', async (_event, filePath) => {
   if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) return
@@ -230,6 +213,7 @@ app.whenReady().then(() => {
       publish(state)
       activeDownloads.delete(id)
     })
+    if (restored) setImmediate(() => { if (!item.isDone() && item.canResume()) item.resume() })
   })
   createWindow()
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
