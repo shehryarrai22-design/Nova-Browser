@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld('novaDesktop', {
   pauseDownload: (id) => ipcRenderer.invoke('nova:pause-download', id),
   resumeDownload: (id) => ipcRenderer.invoke('nova:resume-download', id),
   getRestoredDownloads: () => ipcRenderer.invoke('nova:get-restored-downloads'),
+  removeDownloadHistory: (id) => ipcRenderer.invoke('nova:remove-download-history', id),
+  clearDownloadHistory: (ids) => ipcRenderer.invoke('nova:clear-download-history', ids),
   showDownload: (filePath) => ipcRenderer.invoke('nova:show-download', filePath),
   openDownloadsFolder: () => ipcRenderer.invoke('nova:open-downloads-folder'),
   onDownloadUpdate: (callback) => {
