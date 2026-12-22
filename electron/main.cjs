@@ -165,16 +165,11 @@ app.whenReady().then(() => {
   session.defaultSession.on('will-download', (_event, item) => {
     const id = String(++downloadSequence) + '-' + Date.now()
     activeDownloads.set(id, item)
-    const publish = (state) => sendToRenderer('nova:download-update', {
-      id,
-      filename: item.getFilename(),
-      url: item.getURL(),
-      path: item.getSavePath(),
-      received: item.getReceivedBytes(),
-      total: item.getTotalBytes(),
-      canResume: item.canResume(),
-      state
-    })
+    const publish = (state) => {
+      const payload = { id, filename: item.getFilename(), url: item.getURL(), path: item.getSavePath(), received: item.getReceivedBytes(), total: item.getTotalBytes(), canResume: item.canResume(), state }
+      sendToRenderer('nova:download-update', payload)
+      if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.webContents.send('nova:download-update', payload)
+    }
     publish('progressing')
     item.on('updated', (_event, state) => publish(item.isPaused() ? 'paused' : state === 'interrupted' ? 'interrupted' : 'progressing'))
     item.once('done', (_event, state) => { publish(state); activeDownloads.delete(id) })
