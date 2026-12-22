@@ -157,9 +157,9 @@ ipcMain.handle('nova:back', (_event, tabId) => { const view = getView(tabId); if
 ipcMain.handle('nova:forward', (_event, tabId) => { const view = getView(tabId); if (view && view.webContents.canGoForward()) view.webContents.goForward() })
 ipcMain.handle('nova:reload', (_event, tabId) => { const view = getView(tabId); if (view) view.webContents.reload() })
 ipcMain.on('nova:show-downloads-page', () => sendToRenderer('nova:open-downloads-page'))
-ipcMain.handle('nova:open-downloads-popup', (_event, downloads) => {
+ipcMain.handle('nova:open-downloads-popup', (_event, downloads, automatic = false) => {
   if (!mainWindow) return
-  if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) { downloadsPopupWindow.close(); downloadsPopupWindow = null; return }
+  if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) { if (automatic) { downloadsPopupWindow.focus(); return }; downloadsPopupWindow.close(); downloadsPopupWindow = null; return }
   const b = mainWindow.getBounds()
   downloadsPopupWindow = new BrowserWindow({ show:false, width:370, height:390, x:Math.max(b.x,b.x+b.width-390), y:b.y+112, parent:mainWindow, frame:false, resizable:false, movable:false, minimizable:false, maximizable:false, fullscreenable:false, skipTaskbar:true, alwaysOnTop:true, backgroundColor:'#1b2333', webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true} })
   const initial = JSON.stringify(Array.isArray(downloads)?downloads.slice(0,5):[]).replace(/</g,'\\u003c')
@@ -214,6 +214,7 @@ app.whenReady().then(() => {
       if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.webContents.send('nova:download-update', payload)
     }
     publish(item.isPaused() ? 'paused' : item.getState() === 'interrupted' ? 'interrupted' : 'progressing')
+    sendToRenderer('nova:auto-open-downloads-popup')
     item.on('updated', (_event, state) => publish(item.isPaused() ? 'paused' : state === 'interrupted' ? 'interrupted' : 'progressing'))
     item.once('done', (_event, state) => {
       if (state === 'completed') { delete savedDownloads[id]; persistDownloads() }
