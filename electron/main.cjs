@@ -214,7 +214,7 @@ app.whenReady().then(() => {
       if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.webContents.send('nova:download-update', payload)
     }
     publish(item.isPaused() ? 'paused' : item.getState() === 'interrupted' ? 'interrupted' : 'progressing')
-    sendToRenderer('nova:auto-open-downloads-popup')
+    sendToRenderer('nova:auto-open-downloads-popup', payload)
     item.on('updated', (_event, state) => publish(item.isPaused() ? 'paused' : state === 'interrupted' ? 'interrupted' : 'progressing'))
     item.once('done', (_event, state) => {
       if (state === 'completed') { delete savedDownloads[id]; persistDownloads() }
