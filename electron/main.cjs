@@ -197,7 +197,56 @@ ipcMain.handle('nova:open-downloads-popup', (_event, downloads, automatic = fals
   const b = mainWindow.getBounds()
   downloadsPopupWindow = new BrowserWindow({ show:false, width:370, height:390, x:Math.max(b.x,b.x+b.width-390), y:b.y+112, parent:mainWindow, frame:false, resizable:false, movable:false, minimizable:false, maximizable:false, fullscreenable:false, skipTaskbar:true, alwaysOnTop:true, backgroundColor:'#1b2333', webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true} })
   const initial = JSON.stringify(Array.isArray(downloads)?downloads.slice(0,5):[]).replace(/</g,'\\u003c')
-  const html = '<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}html{background:transparent}body{margin:0;background:#1b2333;color:#edf0fa;font:12px Arial;padding:14px;animation:popupIn .18s cubic-bezier(.2,.8,.2,1) both;transform-origin:top right}@keyframes popupIn{from{opacity:0;transform:translateY(-9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #30394d}.meter{height:4px;background:#30394d;border-radius:8px;overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;background:#8275ed;border-radius:8px;transition:width .2s}.status{line-height:1.4}button{border:1px solid #3a455b;background:#252e42;color:#dce2ef;border-radius:7px;padding:6px 9px;cursor:pointer}.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #2c3548}.ico{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;background:#292f49;color:#a99df7;border-radius:9px;overflow:hidden}.ico img{width:20px;height:20px;object-fit:contain}.info{min-width:0;flex:1}.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status{color:#9aa6bb;font-size:11px;margin-top:5px}.empty{text-align:center;color:#98a3b8;padding:32px 5px}</style></head><body><header><b>Recent downloads</b><button id="all">See all</button></header><div id="items"></div><script>const rows='+initial+';function size(n){return n>=1073741824?(n/1073741824).toFixed(2)+" GB":n>=1048576?(n/1048576).toFixed(1)+" MB":n>=1024?(n/1024).toFixed(0)+" KB":n+" B"}function speed(n){return n>=1048576?(n/1048576).toFixed(2)+" MB/s":(n/1024).toFixed(0)+" KB/s"}function status(x){if(x.state==="completed")return "Completed · "+size(x.total||x.received);if(x.state==="paused")return "Paused · "+size(x.received)+" downloaded";if(x.state==="interrupted")return "Interrupted · "+size(x.received)+" downloaded";let text=x.total>0?size(x.received)+" of "+size(x.total)+" · "+Math.round(x.percent||0)+"%":size(x.received)+" downloaded";if(x.speedBps>0)text+=" · "+speed(x.speedBps);if(x.remainingSeconds>0)text+=" · "+Math.ceil(x.remainingSeconds)+"s left";return text}function render(){const root=document.getElementById("items");root.innerHTML="";if(!rows.length){root.innerHTML="<div class=empty>No downloads yet</div>";return}rows.slice(0,5).forEach(x=>{const el=document.createElement("div");el.className="item";const ico=document.createElement("div");ico.className="ico";if(x.favicon){const img=document.createElement("img");img.src=x.favicon;img.alt="";img.width=20;img.height=20;img.style.objectFit="contain";img.onerror=()=>{ico.textContent="↓"};ico.append(img)}else{ico.textContent="↓"}const info=document.createElement("div");info.className="info";const name=document.createElement("div");name.className="name";name.textContent=x.filename;const st=document.createElement("div");st.className="status";st.textContent=status(x);info.append(name,st);if(x.state==="progressing"&&x.total>0){const meter=document.createElement("div");meter.className="meter";const fill=document.createElement("i");fill.style.width=Math.min(100,x.percent||0)+"%";meter.append(fill);info.append(meter)}el.append(ico,info);if(x.state==="completed"&&x.path){const btn=document.createElement("button");btn.textContent="Open";btn.onclick=()=>window.novaDesktop.openDownload(x.path);el.append(btn)}root.append(el)})}render();document.getElementById("all").onclick=()=>window.novaDesktop.showDownloadsPage();let renderQueued=false;window.novaDesktop.onDownloadUpdate(item=>{const i=rows.findIndex(x=>x.id===item.id);if(i>=0)rows[i]=Object.assign(rows[i],item);else rows.unshift(item);if(!renderQueued){renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;render()})}});</script></body></html>'
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}html{background:transparent}body{margin:0;background:#1b2333;color:#edf0fa;font:12px Arial;padding:14px;animation:popupIn .18s cubic-bezier(.2,.8,.2,1) both;transform-origin:top right}@keyframes popupIn{from{opacity:0;transform:translateY(-9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #30394d}.meter{height:4px;background:#30394d;border-radius:8px;overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;background:#8275ed;border-radius:8px;transition:width .12s linear}.status{line-height:1.4}button{border:1px solid #3a455b;background:#252e42;color:#dce2ef;border-radius:7px;padding:6px 9px;cursor:pointer}.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #2c3548}.ico{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;background:#292f49;color:#a99df7;border-radius:9px;overflow:hidden}.ico img{width:20px;height:20px;object-fit:contain}.info{min-width:0;flex:1}.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status{color:#9aa6bb;font-size:11px;margin-top:5px}.empty{text-align:center;color:#98a3b8;padding:32px 5px}</style></head><body><header><b>Recent downloads</b><button id="all">See all</button></header><div id="items"></div><script>
+const rows=${initial};
+const root=document.getElementById("items");
+const rowNodes=new Map();
+function size(n){return n>=1073741824?(n/1073741824).toFixed(2)+" GB":n>=1048576?(n/1048576).toFixed(1)+" MB":n>=1024?(n/1024).toFixed(0)+" KB":n+" B"}
+function speed(n){return n>=1048576?(n/1048576).toFixed(2)+" MB/s":(n/1024).toFixed(0)+" KB/s"}
+function status(x){if(x.state==="completed")return "Completed · "+size(x.total||x.received);if(x.state==="paused")return "Paused · "+size(x.received)+" downloaded";if(x.state==="interrupted")return "Interrupted · "+size(x.received)+" downloaded";let text=x.total>0?size(x.received)+" of "+size(x.total)+" · "+Math.round(x.percent||0)+"%":size(x.received)+" downloaded";if(x.speedBps>0)text+=" · "+speed(x.speedBps);if(x.remainingSeconds>0)text+=" · "+Math.ceil(x.remainingSeconds)+"s left";return text}
+function createRow(x){
+ const el=document.createElement("div");el.className="item";
+ const ico=document.createElement("div");ico.className="ico";ico.textContent="↓";
+ if(x.favicon){const img=document.createElement("img");img.src=x.favicon;img.alt="";img.onerror=()=>{img.remove();ico.textContent="↓"};ico.textContent="";ico.append(img)}
+ const info=document.createElement("div");info.className="info";
+ const name=document.createElement("div");name.className="name";name.textContent=x.filename;
+ const st=document.createElement("div");st.className="status";
+ const meter=document.createElement("div");meter.className="meter";
+ const fill=document.createElement("i");meter.append(fill);
+ info.append(name,st,meter);el.append(ico,info);
+ const open=document.createElement("button");open.textContent="Open";open.hidden=true;open.onclick=()=>window.novaDesktop.openDownload(x.path);el.append(open);
+ const nodes={el,ico,info,name,st,meter,fill,open};rowNodes.set(x.id,nodes);updateRow(x,nodes);return nodes
+}
+function updateRow(x,n){
+ n.name.textContent=x.filename;n.st.textContent=status(x);
+ const showProgress=x.state==="progressing"&&x.total>0;
+ n.meter.hidden=!showProgress;
+ if(showProgress)n.fill.style.width=Math.min(100,x.percent||0)+"%";
+ n.open.hidden=!(x.state==="completed"&&!!x.path);
+}
+function addOrUpdate(x){
+ let n=rowNodes.get(x.id);
+ if(!n){n=createRow(x);root.prepend(n.el)}
+ else updateRow(x,n);
+ while(root.children.length>5){const last=root.lastElementChild;if(!last)break;const key=Array.from(rowNodes.entries()).find(([,v])=>v.el===last)?.[0];if(key!==undefined)rowNodes.delete(key);last.remove()}
+ if(!root.children.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No downloads yet";root.append(empty)}
+}
+function updateAll(){if(!rows.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No downloads yet";root.append(empty);return}rows.slice(0,5).forEach(x=>{const n=createRow(x);root.append(n.el)})}
+updateAll();
+document.getElementById("all").onclick=()=>window.novaDesktop.showDownloadsPage();
+let pending=new Map(),framePending=false;
+window.novaDesktop.onDownloadUpdate(item=>{
+ const index=rows.findIndex(x=>x.id===item.id);
+ if(index>=0)rows[index]=Object.assign(rows[index],item);else rows.unshift(item);
+ pending.set(item.id,item);
+ if(!framePending){framePending=true;requestAnimationFrame(()=>{
+   framePending=false;
+   pending.forEach(x=>addOrUpdate(x));
+   pending.clear();
+ })}
+});
+</script></body></html>`;
+
   downloadsPopupWindow.on('blur', () => {
     if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.close()
   })
