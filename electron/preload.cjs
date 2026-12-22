@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('novaDesktop', {
   reload: (tabId) => ipcRenderer.invoke('nova:reload', tabId),
   openExternal: (url) => ipcRenderer.invoke('nova:open-external', url),
   openDownload: (filePath) => ipcRenderer.invoke('nova:open-download', filePath),
+  pauseDownload: (id) => ipcRenderer.invoke('nova:pause-download', id),
+  resumeDownload: (id) => ipcRenderer.invoke('nova:resume-download', id),
   showDownload: (filePath) => ipcRenderer.invoke('nova:show-download', filePath),
   openDownloadsFolder: () => ipcRenderer.invoke('nova:open-downloads-folder'),
   onDownloadUpdate: (callback) => {
