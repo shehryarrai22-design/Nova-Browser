@@ -1,5 +1,6 @@
 const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clipboard } = require('electron')
 const path = require('node:path')
+const fs = require('node:fs')
 
 const views = new Map()
 let mainWindow
@@ -7,7 +8,21 @@ let downloadsPopupWindow = null
 let activeTabId = null
 let downloadSequence = 0
 const activeDownloads = new Map()
+const downloadStatePath = path.join(app.getPath('userData'), 'nova-downloads.json')
+let savedDownloads = {}
+try { savedDownloads = JSON.parse(fs.readFileSync(downloadStatePath, 'utf8')) || {} } catch {}
 const isDev = !app.isPackaged
+
+function persistDownloads() {
+  try { fs.mkdirSync(path.dirname(downloadStatePath), { recursive: true }); fs.writeFileSync(downloadStatePath, JSON.stringify(savedDownloads, null, 2)) } catch (error) { console.error('Could not save download state:', error) }
+}
+
+function downloadMetadata(item, id) {
+  const filePath = item.getSavePath()
+  if (!filePath || !path.isAbsolute(filePath) || !item.getURL()) return
+  savedDownloads[id] = { id, path: filePath, urlChain: item.getURLChain(), mimeType: item.getMimeType(), offset: item.getReceivedBytes(), length: item.getTotalBytes(), lastModified: item.getLastModifiedTime(), eTag: item.getETag(), startTime: item.getStartTime() }
+  persistDownloads()
+}
 
 function sendToRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload)
@@ -119,9 +134,6 @@ ipcMain.handle('nova:navigate', async (_event, { tabId, url }) => {
 })
 ipcMain.handle('nova:activate-tab', (_event, tabId) => { activateView(tabId) })
 ipcMain.handle('nova:close-tab', (_event, tabId) => {
-  for (const item of activeDownloads.values()) {
-    if (!item.isPaused() && !item.isDone()) item.pause()
-  }
   const id = String(tabId)
   const view = views.get(id)
   if (!view) return
@@ -159,7 +171,14 @@ ipcMain.handle('nova:open-downloads-popup', (_event, downloads) => {
   downloadsPopupWindow.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html))
 })
 ipcMain.handle('nova:pause-download', (_event, id) => { const item = activeDownloads.get(String(id)); if (item && !item.isPaused()) item.pause() })
-ipcMain.handle('nova:resume-download', (_event, id) => { const item = activeDownloads.get(String(id)); if (item && item.canResume()) item.resume() })
+ipcMain.handle('nova:resume-download', (_event, id) => {
+  const key = String(id)
+  const item = activeDownloads.get(key)
+  if (item && item.canResume()) { item.resume(); return true }
+  const meta = savedDownloads[key]
+  if (meta) { try { session.defaultSession.createInterruptedDownload(meta); return true } catch (error) { console.error('Could not restore download:', error) } }
+  return false
+})
 ipcMain.handle('nova:open-download', async (_event, filePath) => {
   if (typeof filePath !== 'string' || !path.isAbsolute(filePath)) return
   return shell.openPath(filePath)
@@ -175,22 +194,36 @@ ipcMain.handle('nova:open-external', (_event, url) => {
 
 app.whenReady().then(() => {
   session.defaultSession.on('will-download', (_event, item) => {
-    const id = String(++downloadSequence) + '-' + Date.now()
+    const restored = Object.values(savedDownloads).find(meta => meta.path === item.getSavePath() && meta.urlChain?.includes(item.getURL()))
+    const id = restored?.id || (String(++downloadSequence) + '-' + Date.now())
     activeDownloads.set(id, item)
     const publish = (state) => {
+      downloadMetadata(item, id)
       const payload = { id, filename: item.getFilename(), url: item.getURL(), path: item.getSavePath(), received: item.getReceivedBytes(), total: item.getTotalBytes(), canResume: item.canResume(), state }
       sendToRenderer('nova:download-update', payload)
       if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.webContents.send('nova:download-update', payload)
     }
-    publish('progressing')
+    publish(item.isPaused() ? 'paused' : item.getState() === 'interrupted' ? 'interrupted' : 'progressing')
     item.on('updated', (_event, state) => publish(item.isPaused() ? 'paused' : state === 'interrupted' ? 'interrupted' : 'progressing'))
-    item.once('done', (_event, state) => { publish(state); activeDownloads.delete(id) })
+    item.once('done', (_event, state) => {
+      if (state === 'completed') { delete savedDownloads[id]; persistDownloads() }
+      else downloadMetadata(item, id)
+      publish(state)
+      activeDownloads.delete(id)
+    })
   })
+  for (const meta of Object.values(savedDownloads)) {
+    try { session.defaultSession.createInterruptedDownload(meta) } catch (error) { console.error('Could not restore saved download:', error) }
+  }
   createWindow()
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
 })
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
 app.on('before-quit', () => {
+  for (const [id, item] of activeDownloads) {
+    try { downloadMetadata(item, id); if (!item.isDone()) item.cancel() } catch {}
+  }
+  persistDownloads()
   for (const view of views.values()) if (!view.webContents.isDestroyed()) view.webContents.close()
   views.clear()
 })
