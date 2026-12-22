@@ -200,7 +200,8 @@ app.whenReady().then(() => {
     const id = restored?.id || (String(++downloadSequence) + '-' + Date.now())
     activeDownloads.set(id, item)
     const publish = (state) => {
-      downloadMetadata(item, id)
+      // Metadata persistence must never interrupt Electron's normal download flow.
+      try { downloadMetadata(item, id) } catch (error) { console.error('Could not persist download metadata:', error) }
       const payload = { id, filename: item.getFilename(), url: item.getURL(), path: item.getSavePath(), received: item.getReceivedBytes(), total: item.getTotalBytes(), canResume: item.canResume(), state }
       sendToRenderer('nova:download-update', payload)
       if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.webContents.send('nova:download-update', payload)
@@ -209,7 +210,7 @@ app.whenReady().then(() => {
     item.on('updated', (_event, state) => publish(item.isPaused() ? 'paused' : state === 'interrupted' ? 'interrupted' : 'progressing'))
     item.once('done', (_event, state) => {
       if (state === 'completed') { delete savedDownloads[id]; persistDownloads() }
-      else downloadMetadata(item, id)
+      else { try { downloadMetadata(item, id) } catch (error) { console.error('Could not persist interrupted download:', error) } }
       publish(state)
       activeDownloads.delete(id)
     })
