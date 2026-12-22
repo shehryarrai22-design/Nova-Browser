@@ -10,6 +10,10 @@ let activeTabId = null
 let downloadSequence = 0
 const activeDownloads = new Map()
 const downloadStatePath = path.join(app.getPath('userData'), 'nova-downloads.json')
+const dismissedDownloadsPath = path.join(app.getPath('userData'), 'nova-dismissed-downloads.json')
+let dismissedDownloads = new Set()
+try { dismissedDownloads = new Set(JSON.parse(fs.readFileSync(dismissedDownloadsPath, 'utf8')) || []) } catch {}
+function persistDismissedDownloads() { try { fs.writeFileSync(dismissedDownloadsPath, JSON.stringify([...dismissedDownloads])) } catch (error) { console.error('Could not save removed download history:', error) } }
 let savedDownloads = {}
 try { savedDownloads = JSON.parse(fs.readFileSync(downloadStatePath, 'utf8')) || {} } catch {}
 const isDev = !app.isPackaged
@@ -24,6 +28,25 @@ function downloadMetadata(item, id) {
   savedDownloads[id] = { id, filename: item.getFilename(), path: filePath, urlChain: item.getURLChain(), mimeType: item.getMimeType(), offset: item.getReceivedBytes(), length: item.getTotalBytes(), lastModified: item.getLastModifiedTime(), eTag: item.getETag(), startTime: item.getStartTime() }
   persistDownloads()
 }
+
+ipcMain.handle('nova:remove-download-history', (_event, id) => {
+  const key = String(id)
+  dismissedDownloads.add(key)
+  delete savedDownloads[key]
+  persistDownloads()
+  persistDismissedDownloads()
+  return true
+})
+ipcMain.handle('nova:clear-download-history', (_event, ids) => {
+  for (const id of Array.isArray(ids) ? ids : []) {
+    const key = String(id)
+    dismissedDownloads.add(key)
+    delete savedDownloads[key]
+  }
+  persistDownloads()
+  persistDismissedDownloads()
+  return true
+})
 
 function sendToRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload)
@@ -238,12 +261,14 @@ app.whenReady().then(() => {
       const remainingSeconds = speedBps > 0 && total > received ? (total - received) / speedBps : null
       const percent = total > 0 ? Math.min(100, received / total * 100) : null
       const payload = { id, filename: item.getFilename(), url: item.getURL(), sourceUrl: sourceWebContents?.getURL?.() || '', favicon: sourceWebContents ? pageFavicons.get(sourceWebContents.id) || '' : '', path: item.getSavePath(), received, total, speedBps, remainingSeconds, percent, canResume: item.canResume(), state }
-      sendToRenderer('nova:download-update', payload)
-      if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.webContents.send('nova:download-update', payload)
+      if (!dismissedDownloads.has(id)) {
+        sendToRenderer('nova:download-update', payload)
+        if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.webContents.send('nova:download-update', payload)
+      }
       return payload
     }
     const initialPayload = publish(item.isPaused() ? 'paused' : item.getState() === 'interrupted' ? 'interrupted' : 'progressing')
-    sendToRenderer('nova:auto-open-downloads-popup', initialPayload)
+    if (!dismissedDownloads.has(id)) sendToRenderer('nova:auto-open-downloads-popup', initialPayload)
     item.on('updated', (_event, state) => publish(item.isPaused() ? 'paused' : state === 'interrupted' ? 'interrupted' : 'progressing'))
     item.once('done', (_event, state) => {
       if (state === 'completed') { delete savedDownloads[id]; persistDownloads() }
