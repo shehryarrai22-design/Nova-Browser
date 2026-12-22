@@ -35,6 +35,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 620,
     backgroundColor: '#0b1020',
+    show: false,
     title: 'Nova Browser',
     autoHideMenuBar: true,
     webPreferences: {
@@ -46,6 +47,9 @@ function createWindow() {
   })
   if (isDev) mainWindow.loadURL('http://127.0.0.1:5173')
   else mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'))
+  mainWindow.once('ready-to-show', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show()
+  })
   mainWindow.on('resize', () => sendToRenderer('nova:window-resized'))
   mainWindow.on('minimize', () => {
     if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.close()
