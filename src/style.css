@@ -6,3 +6,5 @@
 @media(max-width:700px){.bookmarks-bar{padding:0 8px;gap:4px}.bookmarks-bar-label{font-size:0;padding-right:6px}.bookmarks-bar-label svg{width:15px;height:15px}.bookmark-chip{max-width:105px;padding:0 6px}.bookmarks-manage{font-size:9px;padding:5px 6px}}
 
 .bookmarks-save{height:26px;display:flex;align-items:center;gap:5px;flex:0 0 auto;border:1px solid #514a86;border-radius:7px;background:#302b50;color:#e5e0ff;padding:0 9px;font:600 10px 'DM Sans';cursor:pointer;white-space:nowrap}.bookmarks-save:hover{background:#40396a;border-color:#8175d9}
+
+.bookmarks-save{width:27px;height:26px;justify-content:center;padding:0;margin-right:3px}
