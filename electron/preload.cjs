@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('novaDesktop', {
   onDownloadsPage: (callback) => { const listener=()=>callback(); ipcRenderer.on('nova:open-downloads-page',listener); return ()=>ipcRenderer.removeListener('nova:open-downloads-page',listener) },
   pauseDownload: (id) => ipcRenderer.invoke('nova:pause-download', id),
   resumeDownload: (id) => ipcRenderer.invoke('nova:resume-download', id),
+  getRestoredDownloads: () => ipcRenderer.invoke('nova:get-restored-downloads'),
   showDownload: (filePath) => ipcRenderer.invoke('nova:show-download', filePath),
   openDownloadsFolder: () => ipcRenderer.invoke('nova:open-downloads-folder'),
   onDownloadUpdate: (callback) => {
