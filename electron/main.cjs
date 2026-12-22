@@ -23,6 +23,7 @@ function persistDownloads() {
 }
 
 function downloadMetadata(item, id) {
+  if (dismissedDownloads.has(String(id))) return
   const filePath = item.getSavePath()
   if (!filePath || !path.isAbsolute(filePath) || !item.getURL()) return
   savedDownloads[id] = { id, filename: item.getFilename(), path: filePath, urlChain: item.getURLChain(), mimeType: item.getMimeType(), offset: item.getReceivedBytes(), length: item.getTotalBytes(), lastModified: item.getLastModifiedTime(), eTag: item.getETag(), startTime: item.getStartTime() }
@@ -342,10 +343,16 @@ app.whenReady().then(() => {
 })
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
 app.on('before-quit', () => {
+  if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.close()
   for (const [id, item] of activeDownloads) {
-    try { if (!item.isDone() && !item.isPaused()) item.pause(); downloadMetadata(item, id) } catch {}
+    try {
+      if (!item.isDone()) item.pause()
+      dismissedDownloads.add(String(id))
+      delete savedDownloads[id]
+    } catch {}
   }
   persistDownloads()
+  persistDismissedDownloads()
   for (const view of views.values()) if (!view.webContents.isDestroyed()) view.webContents.close()
   views.clear()
 })
