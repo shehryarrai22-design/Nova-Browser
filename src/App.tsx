@@ -14,7 +14,7 @@ export default function App() {
  const [tabs,setTabs]=useState<Tab[]>([{id:1,title:'New tab',url:'',kind:'home',stack:[],index:-1}])
  const [active,setActive]=useState(1); const [address,setAddress]=useState(''); const [query,setQuery]=useState('')
  const [history,setHistory]=useState<Saved[]>(()=>read('nova-history')); const [bookmarks,setBookmarks]=useState<Saved[]>(()=>read('nova-bookmarks')); const [downloads,setDownloads]=useState<DownloadRecord[]>(()=>{try{return JSON.parse(localStorage.getItem('nova-downloads')||'[]')}catch{return []}})
- const [menu,setMenu]=useState(false); const [notice,setNotice]=useState(''); const [isLoading,setIsLoading]=useState(false); const [showShortcuts,setShowShortcuts]=useState(true); const [now,setNow]=useState(()=>new Date()); const [wallpaper,setWallpaper]=useState(()=>localStorage.getItem('nova-wallpaper')||'midnight'); const workspaceRef=useRef<HTMLElement | null>(null)
+ const [showStartup,setShowStartup]=useState(true); const [menu,setMenu]=useState(false); const [notice,setNotice]=useState(''); const [isLoading,setIsLoading]=useState(false); const [showShortcuts,setShowShortcuts]=useState(true); const [now,setNow]=useState(()=>new Date()); const [wallpaper,setWallpaper]=useState(()=>localStorage.getItem('nova-wallpaper')||'midnight'); const workspaceRef=useRef<HTMLElement | null>(null)
  const tab=tabs.find(t=>t.id===active) || tabs[0]
  useEffect(()=>{setAddress(tab.url);if(window.novaDesktop)void window.novaDesktop.activateTab(tab.kind==='page'?tab.id:null);setIsLoading(true);const timer=window.setTimeout(()=>setIsLoading(false),650);return()=>window.clearTimeout(timer)},[active,tab.url,tab.kind,tab.id])
  useEffect(()=>{if(!window.novaDesktop)return;const el=workspaceRef.current;if(!el)return;const updateBounds=()=>{const r=el.getBoundingClientRect();void window.novaDesktop?.setBounds(tab.kind==='page'?{x:r.left,y:r.top,width:r.width,height:r.height}:{x:0,y:0,width:0,height:0})};const observer=new ResizeObserver(updateBounds);observer.observe(el);const off=window.novaDesktop.onWindowResize(updateBounds);updateBounds();return()=>{observer.disconnect();off()}},[tab.kind,active])
@@ -26,6 +26,7 @@ export default function App() {
  useEffect(()=>{const desktop=window.novaDesktop as any;if(!desktop?.onDownloadUpdate)return;return desktop.onDownloadUpdate((item:DownloadRecord)=>setDownloads(old=>{const now=Date.now();const previous=old.find(x=>x.id===item.id);const elapsed=previous?.sampleTime?Math.max(0.1,(now-previous.sampleTime)/1000):0;const delta=previous?Math.max(0,item.received-previous.received):0;const speedBps=elapsed>0?delta/elapsed:(item.speedBps||0);const remainingSeconds=speedBps>0&&item.total>item.received?(item.total-item.received)/speedBps:null;const percent=item.total>0?Math.min(100,item.received/item.total*100):null;return [{...item,time:previous?.time||now,speedBps,remainingSeconds,percent,sampleTime:now},...old.filter(x=>x.id!==item.id)].slice(0,100)}))},[])
  useEffect(()=>{const desktop=window.novaDesktop as any;if(!desktop?.getRestoredDownloads)return;void desktop.getRestoredDownloads().then((items:DownloadRecord[])=>{if(Array.isArray(items)&&items.length)setDownloads(old=>{const ids=new Set(items.map(x=>x.id));return [...items,...old.filter(x=>!ids.has(x.id))]})}).catch(()=>{})},[])
  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),1000);return()=>window.clearInterval(timer)},[])
+ useEffect(()=>{const timer=window.setTimeout(()=>setShowStartup(false),2600);return()=>window.clearTimeout(timer)},[])
  useEffect(()=>{localStorage.setItem('nova-wallpaper',wallpaper)},[wallpaper])
  useEffect(()=>{if(!notice)return;const id=window.setTimeout(()=>setNotice(''),2300);return()=>window.clearTimeout(id)},[notice])
  const update=(patch:Partial<Tab>)=>setTabs(old=>old.map(t=>t.id===active?{...t,...patch}:t))
@@ -63,5 +64,6 @@ export default function App() {
   </main>
   <footer className="statusbar"><span><span className="status-dot"/> Nova Browser Web Preview</span><span>Version 0.1 · Web build</span></footer>
   {notice&&<div className="toast">{notice}</div>}
+  {showStartup&&<div className="startup-screen" role="status" aria-live="polite"><div className="startup-orbit"><span className="startup-character character-rocket">🚀</span><span className="startup-character character-alien">👾</span><span className="startup-character character-star">⭐</span><span className="startup-core"><span>✦</span></span></div><div className="startup-brand">nova<span>.</span></div><h2>Loading your workspace</h2><p>Getting everything ready for you</p><div className="startup-progress"><i/></div><div className="startup-caption">A little moment. A whole world ahead.</div></div>}
  </div>
 }
