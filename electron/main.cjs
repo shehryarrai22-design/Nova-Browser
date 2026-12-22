@@ -206,6 +206,9 @@ ipcMain.handle('nova:open-external', (_event, url) => {
 
 app.whenReady().then(() => {
   session.defaultSession.on('will-download', (_event, item) => {
+    // Save downloads directly to the user's Downloads folder without showing a save dialog.
+    const suggestedName = path.basename(item.getFilename()) || 'download'
+    item.setSavePath(path.join(app.getPath('downloads'), suggestedName))
     const restored = Object.values(savedDownloads).find(meta => meta.path === item.getSavePath() && meta.urlChain?.includes(item.getURL()))
     const id = restored?.id || (String(++downloadSequence) + '-' + Date.now())
     activeDownloads.set(id, item)
