@@ -33,7 +33,7 @@
 
 
 /* Nova startup workspace animation */
-.startup-screen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#302b5c 0%,#171b2c 42%,#090d16 100%);color:#f4f2ff;animation:startupFadeIn .35s ease both}
+.startup-screen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#302b5c 0%,#171b2c 42%,#090d16 100%);color:#f4f2ff;opacity:1}
 .startup-screen:before,.startup-screen:after{content:"";position:absolute;width:420px;height:420px;border:1px solid #9b8cff18;border-radius:50%;animation:startupPulse 2.4s ease-in-out infinite}
 .startup-screen:after{width:560px;height:560px;animation-delay:.35s}
 .startup-orbit{position:relative;width:150px;height:120px;display:grid;place-items:center;margin-bottom:16px}
