@@ -20,3 +20,7 @@
 .download-item button:hover{background:#303a51}
 .download-track{height:5px;width:100%;max-width:420px;background:#30394d;border-radius:9px;overflow:hidden}
 .download-track i{display:block;height:100%;background:#8275ed;border-radius:9px;transition:width .2s}
+
+.download-meta{font-size:10px;color:#77849a}
+.download-item .download-remove{width:30px;height:30px;display:grid;place-items:center;padding:0;color:#9aa6ba;background:transparent;border-color:transparent}
+.download-item .download-remove:hover{color:#ff8b8b;background:#35252d;border-color:#60404a}
