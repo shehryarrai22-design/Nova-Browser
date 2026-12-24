@@ -233,6 +233,25 @@ ipcMain.handle('nova:navigate', async (_event, { tabId, url }) => {
   return true
 })
 ipcMain.handle('nova:activate-tab', (_event, tabId) => { activateView(tabId) })
+ipcMain.handle('nova:activate-split-tabs', (_event, tabIds) => {
+  const ids = new Set((Array.isArray(tabIds) ? tabIds : []).map(String))
+  if (!mainWindow) return false
+  for (const [key, view] of views) {
+    if (ids.has(key)) {
+      if (!view.webContents.isDestroyed() && !mainWindow.contentView.children.includes(view)) mainWindow.contentView.addChildView(view)
+    } else if (mainWindow.contentView.children.includes(view)) {
+      mainWindow.contentView.removeChildView(view)
+    }
+  }
+  activeTabId = Array.from(ids)[0] || null
+  return true
+})
+ipcMain.handle('nova:set-view-bounds', (_event, { tabId, bounds }) => {
+  const view = getView(tabId)
+  if (!view || !mainWindow || !mainWindow.contentView.children.includes(view)) return false
+  view.setBounds({ x:Math.round(bounds.x), y:Math.round(bounds.y), width:Math.max(0,Math.round(bounds.width)), height:Math.max(0,Math.round(bounds.height)) })
+  return true
+})
 ipcMain.handle('nova:close-tab', (_event, tabId) => {
   const id = String(tabId)
   const view = views.get(id)
