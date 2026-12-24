@@ -301,3 +301,6 @@
 @media(max-width:560px){.password-entry-form{grid-template-columns:1fr}.password-entry-form>label:first-child,.password-entry-form .folder-dialog-actions{grid-column:auto}.password-manager-row{align-items:flex-start;flex-direction:column}.password-manager-actions{justify-content:flex-start}}
 
 .permission-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.permission-control{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text,#dce2ef);font-size:12px}.permission-control select{min-width:88px;background:#252e42;color:#dce2ef;border:1px solid #3a455b;border-radius:6px;padding:5px 7px;font:inherit}.cookie-manager-row .permission-controls{padding-bottom:2px}@media(max-width:620px){.permission-controls{grid-template-columns:1fr}}
+
+/* Drag-and-drop tab reordering */
+.tab-strip .tab[draggable="true"]{cursor:grab;user-select:none;-webkit-user-drag:element}.tab-strip .tab[draggable="true"]:active{cursor:grabbing}.tab-strip .tab.drag-over{border-color:#9185f4;box-shadow:inset 0 2px 0 #a79cff;background:#292744}.tab-strip .tab[draggable="true"]{transition:background .12s,border-color .12s,box-shadow .12s}
