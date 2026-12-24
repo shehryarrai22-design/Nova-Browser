@@ -531,7 +531,7 @@ app.whenReady().then(() => {
   const startupSiteUrl = siteAppArg ? siteAppArg.slice('--nova-site-app='.length) : ''
   if (startupSiteUrl && /^https?:\\/\\//i.test(startupSiteUrl)) {
     createWindow()
-    if (mainWindow) mainWindow.once('ready-to-show', () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.hide() })
+    if (mainWindow) mainWindow.once('ready-to-show', () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close() })
     void createSiteAppWindow(startupSiteUrl, (()=>{try{return new URL(startupSiteUrl).hostname}catch{return 'Website'}})())
   } else createWindow()
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
