@@ -3,6 +3,7 @@ const path = require('node:path')
 const fs = require('node:fs')
 
 const views = new Map()
+const incognitoTabIds = new Set()
 const pageFavicons = new Map()
 let mainWindow
 let downloadsPopupWindow = null
@@ -284,12 +285,12 @@ function handleZoomShortcut(event, input, tabId) {
 
 function getView(tabId) { return views.get(String(tabId)) }function getView(tabId) { return views.get(String(tabId)) }
 
-function ensureView(tabId) {
+function ensureView(tabId, incognito = false) {
   const id = String(tabId)
   let view = views.get(id)
   if (view) return view
   view = new WebContentsView({
-    webPreferences: { preload: path.join(__dirname, 'page-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true }
+    webPreferences: { preload: path.join(__dirname, 'page-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, ...(incognito ? { partition: 'nova-incognito' } : {}) }
   })
   view.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown' || !(input.control || input.meta)) return
@@ -302,8 +303,9 @@ function ensureView(tabId) {
     }
     if (handleZoomShortcut(event, input, Number(id))) return
   })
+  if (incognito) incognitoTabIds.add(id)
   view.webContents.setWindowOpenHandler(({ url }) => {
-    sendToRenderer('nova:new-tab-request', { url })
+    sendToRenderer('nova:new-tab-request', { url, incognito: incognitoTabIds.has(id) })
     return { action: 'deny' }
   })
   view.webContents.on('context-menu', (_event, params) => {
@@ -316,7 +318,7 @@ function ensureView(tabId) {
     }
     if (params.linkURL) {
       if (template.length) template.push({ type: 'separator' })
-      template.push({ label: 'Open link in new tab', click: () => sendToRenderer('nova:new-tab-request', { url: params.linkURL }) })
+      template.push({ label: 'Open link in new tab', click: () => sendToRenderer('nova:new-tab-request', { url: params.linkURL, incognito: incognitoTabIds.has(id) }) })
       template.push({ label: 'Copy link address', click: () => clipboard.writeText(params.linkURL) })
     }
     if (params.selectionText) {
@@ -383,9 +385,9 @@ ipcMain.handle('nova:set-audio-muted', (_event, { tabId, muted }) => {
   return { ok: true, muted: view.webContents.isAudioMuted() }
 })
 
-ipcMain.handle('nova:navigate', async (_event, { tabId, url }) => {
+ipcMain.handle('nova:navigate', async (_event, { tabId, url, incognito = false }) => {
   if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) throw new Error('Only HTTP and HTTPS websites are supported.')
-  const view = ensureView(tabId)
+  const view = ensureView(tabId, Boolean(incognito))
   activateView(tabId)
   await view.webContents.loadURL(url)
   return true
@@ -410,7 +412,7 @@ ipcMain.handle('nova:set-view-bounds', (_event, { tabId, bounds }) => {
   view.setBounds({ x:Math.round(bounds.x), y:Math.round(bounds.y), width:Math.max(0,Math.round(bounds.width)), height:Math.max(0,Math.round(bounds.height)) })
   return true
 })
-ipcMain.handle('nova:close-tab', (_event, tabId) => {
+ipcMain.handle('nova:close-tab', async (_event, tabId) => {
   const id = String(tabId)
   const view = views.get(id)
   if (!view) return
@@ -418,6 +420,12 @@ ipcMain.handle('nova:close-tab', (_event, tabId) => {
   view.webContents.close()
   views.delete(id)
   if (activeTabId === id) activeTabId = null
+  if (incognitoTabIds.has(id)) {
+    incognitoTabIds.delete(id)
+    if (incognitoTabIds.size === 0) {
+      try { const privateSession = session.fromPartition('nova-incognito'); await privateSession.clearStorageData(); await privateSession.clearCache() } catch (error) { console.error('Could not clear private session:', error) }
+    }
+  }
 })
 ipcMain.handle('nova:set-bounds', (_event, bounds) => {
   if (!mainWindow || !activeTabId) return
