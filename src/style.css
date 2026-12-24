@@ -235,3 +235,5 @@
 .tab-context-menu .context-close{margin-top:4px;border-top:1px solid #343e54;border-radius:0;color:#ffb7c1}
 .split-tab-select{max-width:115px;height:30px;border:1px solid #3a455b;border-radius:7px;background:#20283a;color:#dce2ef;font:10px 'DM Sans'}
 @media(max-width:800px){.vertical-tabs-sidebar{width:170px}.vertical-tabs-enabled .top-chrome,.vertical-tabs-enabled .workspace{margin-left:170px}.shortcut-settings{min-width:160px}.shortcut-settings input{width:92px}}
+
+.translate-language{height:34px;max-width:82px;padding:0 7px;border:1px solid var(--line,#343b50);border-radius:8px;background:var(--surface,#1b2233);color:var(--text,#e9edf8);font-size:11px;outline:none}.toolbar-actions>button:disabled{opacity:.4;cursor:not-allowed}
