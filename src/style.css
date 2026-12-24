@@ -274,3 +274,7 @@
 .cookie-manager-row small{font-size:10px;color:#929eb3;overflow-wrap:anywhere}
 .cookie-empty{padding:25px 0;text-align:center;color:#929eb3;font-size:12px}
 .cookie-count{margin-right:auto;color:#929eb3;font-size:11px}
+
+
+/* Private browsing indicator */
+.private-mode-indicator{display:inline-flex;align-items:center;flex:0 0 auto;padding:4px 8px;border:1px solid #7466c9;border-radius:7px;background:#29234a;color:#d4ccff;font:600 10px 'DM Sans';letter-spacing:.2px}
