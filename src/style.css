@@ -361,3 +361,5 @@
 
 /* Custom homepage setting */
 .homepage-setting{grid-column:1/-1}.homepage-setting-controls{display:flex;align-items:center;gap:8px;min-width:min(100%,420px)}.homepage-setting-controls input{flex:1;min-width:0;height:34px;padding:0 10px;border:1px solid #3a455b;border-radius:7px;background:#111827;color:#edf0fa;font:11px 'DM Sans';outline:none}.homepage-setting-controls input:focus{border-color:#8b7cf6;box-shadow:0 0 0 2px #8b7cf633}@media(max-width:560px){.homepage-setting-controls{width:100%}}
+
+.font-size-controls{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-top:4px}.font-size-controls input{flex:1;min-width:100px;accent-color:#8879ed}.font-size-controls strong{min-width:44px;text-align:center;font-size:12px;color:#e7e5ff}.font-size-controls .subtle-button{white-space:nowrap}.font-size-setting{align-items:start}@media(max-width:620px){.font-size-controls{flex-wrap:wrap}.font-size-controls input{flex-basis:100%}}
