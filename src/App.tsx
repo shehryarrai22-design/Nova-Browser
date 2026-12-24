@@ -59,7 +59,8 @@ export default function App() {
  useEffect(()=>{localStorage.setItem('nova-wallpaper',wallpaper)},[wallpaper])
  useEffect(()=>{localStorage.setItem('nova-home-prefs',JSON.stringify(homePrefs))},[homePrefs])
  useEffect(()=>{localStorage.setItem('nova-home-shortcuts',JSON.stringify(homeShortcuts))},[homeShortcuts])
- useEffect(()=>{localStorage.setItem('nova-homepage',homepage.trim())},[homepage])\n useEffect(()=>{localStorage.setItem('nova-search-engine',searchEngine)},[searchEngine])
+ useEffect(()=>{localStorage.setItem('nova-homepage',homepage.trim())},[homepage])
+ useEffect(()=>{localStorage.setItem('nova-search-engine',searchEngine)},[searchEngine])
  useEffect(()=>{localStorage.setItem('nova-memory-saver',memorySaverEnabled?'on':'off');void (window as any).novaDesktop?.setMemorySaver?.(memorySaverEnabled)},[memorySaverEnabled])
  useEffect(()=>{void (window as any).novaDesktop?.setPinnedMemoryTabs?.(tabs.filter(item=>item.pinned).map(item=>item.id))},[tabs])
  useEffect(()=>{localStorage.setItem('nova-theme',theme);document.documentElement.dataset.novaTheme=theme},[theme]);
