@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clipboard } = require('electron')
+const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clipboard, dialog } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 
@@ -396,6 +396,23 @@ ipcMain.handle('nova:open-external', (_event, url) => {
 })
 
 app.whenReady().then(() => {
+  const permissionNames = new Set(['media','geolocation','notifications','midi','midiSysex','clipboard-read','fullscreen','pointerLock'])
+  const permissionDecisions = new Map()
+  session.defaultSession.setPermissionRequestHandler(async (webContents, permission, callback, details) => {
+    if (!permissionNames.has(permission) || !mainWindow || mainWindow.isDestroyed()) return callback(false)
+    const origin = details?.requestingUrl ? (()=>{try{return new URL(details.requestingUrl).origin}catch{return 'this website'}})() : 'this website'
+    const key = `${origin}|${permission}`
+    if (permissionDecisions.has(key)) return callback(permissionDecisions.get(key))
+    const labels = { media:'camera or microphone', geolocation:'your location', notifications:'notifications', midi:'MIDI devices', midiSysex:'MIDI devices', 'clipboard-read':'clipboard access', fullscreen:'full-screen mode', pointerLock:'mouse control' }
+    const answer = await dialog.showMessageBox(mainWindow, { type:'question', buttons:['Allow','Block'], defaultId:1, cancelId:1, title:'Website permission request', message:`Allow ${origin} to access ${labels[permission] || permission}?`, detail:'Only allow access if you trust this website.' })
+    const allowed = answer.response === 0
+    permissionDecisions.set(key, allowed)
+    callback(allowed)
+  })
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
+    const key = `${requestingOrigin}|${permission}`
+    return permissionDecisions.get(key) === true
+  })
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => {
     if (!protectionEnabled || details.resourceType === 'mainFrame') return callback({})
     let hostname = ''
