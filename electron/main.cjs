@@ -448,6 +448,16 @@ function ensureView(tabId, incognito = false) {
       sendToRenderer('nova:page-error', { tabId: id, description: description || 'The website could not be loaded.', url: validatedURL, errorCode: code })
     }
   })
+  view.webContents.on('unresponsive', () => {
+    console.warn(`Nova tab is temporarily unresponsive (${id}).`)
+    sendToRenderer('nova:page-error', {
+      tabId: id,
+      description: 'This tab is temporarily unresponsive. Wait a moment, or switch tabs and return.',
+      url: view.webContents.getURL(),
+      unresponsive: true
+    })
+  })
+  view.webContents.on('responsive', () => console.info(`Nova tab recovered (${id}).`))
   view.webContents.on('render-process-gone', (_event, details = {}) => {
     const reason = details.reason || 'crashed'
     console.error(`Nova tab renderer exited (${id}):`, reason, details.exitCode)
