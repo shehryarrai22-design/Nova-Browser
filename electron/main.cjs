@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clipboard, dialog } = require('electron')
+const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clipboard, dialog, nativeImage } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 
@@ -76,17 +76,72 @@ ipcMain.handle('nova:picture-in-picture', async (_event, tabId) => {
 })
 
 const installedSiteApps = new Map()
-ipcMain.handle('nova:install-site-app', async (_event, { url, title }) => {
+async function createSiteAppWindow(url, title) {
+  let parsed
+  try { parsed = new URL(url) } catch { return { ok:false, message:'Invalid website address.' } }
+  if (!['http:', 'https:'].includes(parsed.protocol)) return { ok:false, message:'Only HTTP and HTTPS websites can be opened as apps.' }
+  const existing = installedSiteApps.get(parsed.origin)
+  if (existing && !existing.isDestroyed()) { existing.focus(); return { ok:true, alreadyOpen:true } }
+  const appWindow = new BrowserWindow({ width:1200, height:800, minWidth:700, minHeight:500, title:String(title || parsed.hostname).slice(0,100), backgroundColor:'#ffffff', autoHideMenuBar:true, webPreferences:{ contextIsolation:true, nodeIntegration:false, sandbox:true } })
+  installedSiteApps.set(parsed.origin, appWindow)
+  appWindow.on('closed',()=>installedSiteApps.delete(parsed.origin))
+  try { await appWindow.loadURL(url); return { ok:true } }
+  catch (error) { installedSiteApps.delete(parsed.origin); if(!appWindow.isDestroyed())appWindow.close(); return { ok:false, message:error.message || 'Could not open app window.' } }
+}
+async function createFaviconIco(faviconUrl, siteUrl, safeName) {
+  const candidates = []
+  if (typeof faviconUrl === 'string' && /^https?:\/\//i.test(faviconUrl)) candidates.push(faviconUrl)
+  try { candidates.push(new URL('/favicon.ico', siteUrl).href) } catch {}
+  for (const candidate of [...new Set(candidates)]) {
+    try {
+      const response = await fetch(candidate)
+      if (!response.ok) continue
+      const bytes = Buffer.from(await response.arrayBuffer())
+      const image = nativeImage.createFromBuffer(bytes)
+      if (image.isEmpty()) continue
+      const png = image.resize({ width:64, height:64, quality:'best' }).toPNG()
+      const size = image.resize({ width:64, height:64, quality:'best' }).getSize()
+      const header = Buffer.alloc(22)
+      header.writeUInt16LE(0,0); header.writeUInt16LE(1,2); header.writeUInt16LE(1,4)
+      header.writeUInt8(size.width >= 256 ? 0 : size.width,6); header.writeUInt8(size.height >= 256 ? 0 : size.height,7)
+      header.writeUInt8(0,8); header.writeUInt8(0,9); header.writeUInt16LE(1,10); header.writeUInt16LE(32,12)
+      header.writeUInt32LE(png.length,14); header.writeUInt32LE(22,18)
+      const dir = path.join(app.getPath('userData'),'site-app-icons')
+      fs.mkdirSync(dir,{recursive:true})
+      const iconPath = path.join(dir, safeName + '.ico')
+      fs.writeFileSync(iconPath,Buffer.concat([header,png]))
+      return iconPath
+    } catch {}
+  }
+  return ''
+}
+ipcMain.handle('nova:install-site-app', async (_event, { url, title, favicon }) => {
   if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return { ok:false, message:'Only HTTP and HTTPS websites can be installed.' }
   let parsed
   try { parsed = new URL(url) } catch { return { ok:false, message:'Invalid website address.' } }
-  const key = parsed.origin
-  const existing = installedSiteApps.get(key)
-  if (existing && !existing.isDestroyed()) { existing.focus(); return { ok:true, alreadyOpen:true } }
-  const appWindow = new BrowserWindow({ width:1200, height:800, minWidth:700, minHeight:500, title:String(title || parsed.hostname).slice(0,100), backgroundColor:'#ffffff', autoHideMenuBar:true, webPreferences:{ contextIsolation:true, nodeIntegration:false, sandbox:true } })
-  installedSiteApps.set(key, appWindow)
-  appWindow.on('closed',()=>installedSiteApps.delete(key))
-  try { await appWindow.loadURL(url); return { ok:true } } catch (error) { installedSiteApps.delete(key); if(!appWindow.isDestroyed())appWindow.close(); return { ok:false, message:error.message || 'Could not open app window.' } }
+  if (process.platform !== 'win32') return { ok:false, message:'Desktop app shortcuts are currently supported on Windows.' }
+  const defaultName = String(title || parsed.hostname).replace(/[\\/:*?"<>|]/g,' ').trim().slice(0,80) || parsed.hostname
+  const choice = await dialog.showSaveDialog(mainWindow, {
+    title:'Install website on Desktop',
+    buttonLabel:'Create desktop app',
+    defaultPath:path.join(app.getPath('desktop'), defaultName + '.lnk'),
+    filters:[{name:'Desktop shortcut',extensions:['lnk']}]
+  })
+  if (choice.canceled || !choice.filePath) return { ok:false, cancelled:true }
+  const shortcutPath = choice.filePath.toLowerCase().endsWith('.lnk') ? choice.filePath : choice.filePath + '.lnk'
+  const shortcutName = path.basename(shortcutPath, '.lnk')
+  const iconPath = await createFaviconIco(favicon, url, shortcutName.replace(/[^a-z0-9_-]/gi,'_').slice(0,60) || 'site')
+  const args = app.isPackaged ? [`--nova-site-app=${url}`] : [app.getAppPath(), `--nova-site-app=${url}`]
+  const created = shell.writeShortcutLink(shortcutPath, 'create', {
+    target:process.execPath,
+    args,
+    cwd:app.getAppPath(),
+    description:`Open ${title || parsed.hostname} in Nova Browser`,
+    ...(iconPath ? {icon:iconPath,iconIndex:0} : {})
+  })
+  if (!created) return { ok:false, message:'Windows could not create the desktop shortcut.' }
+  const opened = await createSiteAppWindow(url, shortcutName)
+  return { ok:true, shortcutPath, iconCreated:Boolean(iconPath), opened:opened.ok }
 })
 
 ipcMain.handle('nova:set-reader-mode', async (_event, { tabId, enabled }) => {
@@ -472,7 +527,13 @@ app.whenReady().then(() => {
     })
     if (restored) setImmediate(() => { if (!item.isDone() && item.canResume()) item.resume() })
   })
-  createWindow()
+  const siteAppArg = process.argv.find(arg => arg.startsWith('--nova-site-app='))
+  const startupSiteUrl = siteAppArg ? siteAppArg.slice('--nova-site-app='.length) : ''
+  if (startupSiteUrl && /^https?:\\/\\//i.test(startupSiteUrl)) {
+    createWindow()
+    if (mainWindow) mainWindow.once('ready-to-show', () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.hide() })
+    void createSiteAppWindow(startupSiteUrl, (()=>{try{return new URL(startupSiteUrl).hostname}catch{return 'Website'}})())
+  } else createWindow()
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
 })
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
