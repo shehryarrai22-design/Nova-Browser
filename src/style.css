@@ -353,3 +353,7 @@
 .wallpaper-preset-row>span{color:#aab5c9;font:10px 'DM Sans';margin-right:3px}
 .wallpaper-preset{padding:6px 9px;border:1px solid #3a455b;border-radius:7px;background:#20283a;color:#dce2ef;font:10px 'DM Sans';cursor:pointer}
 .wallpaper-preset.active{border-color:#9385f5;box-shadow:0 0 0 1px #9385f5}
+
+
+/* Toolbar customization settings */
+.toolbar-preference-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;min-width:min(100%,360px);margin-top:8px}.toolbar-preference-list label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:31px;padding:5px 2px;border-bottom:1px solid #30394d;color:#aeb9cc;font:11px 'DM Sans'}.toolbar-preference-list input{width:15px;height:15px;flex:0 0 auto;accent-color:#8175dc;cursor:pointer}.toolbar-customization-card{grid-column:1/-1}@media(max-width:560px){.toolbar-preference-list{grid-template-columns:1fr}}
