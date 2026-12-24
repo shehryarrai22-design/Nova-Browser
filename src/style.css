@@ -206,3 +206,32 @@
 /* Nova Browser feature batch */
 .split-tab-select{max-width:115px;height:30px;border:1px solid #3a455b;border-radius:7px;background:#20283a;color:#dce2ef;font:10px 'DM Sans'}
 .workspace-split{display:block}
+
+/* Vertical tab sidebar */
+.tab-strip-hidden{display:none!important}
+.vertical-tabs-sidebar{position:absolute;z-index:45;left:0;top:0;bottom:0;width:218px;display:flex;flex-direction:column;gap:6px;padding:12px 9px;background:#111827;border-right:1px solid #30394d;overflow:auto}
+.vertical-tabs-heading{display:flex;align-items:center;justify-content:space-between;padding:4px 7px 10px;color:#e9edf6;font:600 13px 'Space Grotesk'}
+.vertical-tabs-heading button,.vertical-tab-close{display:grid;place-items:center;width:25px;height:25px;border:0;border-radius:6px;background:transparent;color:#9ca8bd;cursor:pointer}
+.vertical-tabs-heading button:hover,.vertical-tab-close:hover{background:#2a3449;color:#fff}
+.vertical-new-tab{height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #3a455b;border-radius:8px;background:#20283a;color:#dce2ef;text-align:left;font:11px 'DM Sans';cursor:pointer}
+.vertical-tab-row{display:flex;align-items:center;gap:4px;min-height:36px;padding:3px;border-radius:8px}
+.vertical-tab-row.selected,.vertical-tab-row:hover{background:#293348}
+.vertical-tab-select{display:flex;align-items:center;gap:9px;min-width:0;flex:1;padding:5px;border:0;background:transparent;color:#d7deeb;text-align:left;font:11px 'DM Sans';cursor:pointer}
+.vertical-tab-select img{width:16px;height:16px;object-fit:contain}
+.vertical-tab-select span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vertical-tab-close{flex:0 0 25px}
+.vertical-tabs-enabled .top-chrome{margin-left:218px}
+.vertical-tabs-enabled .workspace{margin-left:218px}
+.toolbar-toggle{display:grid;place-items:center}
+.toolbar-toggle.active{background:#332e59!important;color:#bdb2ff!important}
+.bookmark-search-box{height:36px;display:flex;align-items:center;gap:9px;margin:10px 0 14px;padding:0 11px;border:1px solid #343e54;border-radius:9px;background:#151c2a;color:#929eb3}
+.bookmark-search-box input{width:100%;border:0;outline:0;background:transparent;color:#edf0fa;font:11px 'DM Sans'}
+.shortcut-settings{display:flex;flex-direction:column;gap:6px;min-width:210px}
+.shortcut-settings label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9eabc0;font:10px 'DM Sans'}
+.shortcut-settings input{width:112px;height:27px;padding:0 7px;border:1px solid #3a455b;border-radius:6px;background:#111827;color:#e8eaf4;font:10px 'DM Sans'}
+.tab-context-menu{position:fixed;z-index:10000;min-width:190px;padding:6px;border:1px solid #3b465d;border-radius:10px;background:#171e2c;box-shadow:0 16px 45px #000a}
+.tab-context-menu button{width:100%;display:flex;align-items:center;gap:9px;padding:8px 9px;border:0;border-radius:6px;background:transparent;color:#dce2ef;text-align:left;font:11px 'DM Sans';cursor:pointer}
+.tab-context-menu button:hover{background:#2b354b}
+.tab-context-menu .context-close{margin-top:4px;border-top:1px solid #343e54;border-radius:0;color:#ffb7c1}
+.split-tab-select{max-width:115px;height:30px;border:1px solid #3a455b;border-radius:7px;background:#20283a;color:#dce2ef;font:10px 'DM Sans'}
+@media(max-width:800px){.vertical-tabs-sidebar{width:170px}.vertical-tabs-enabled .top-chrome,.vertical-tabs-enabled .workspace{margin-left:170px}.shortcut-settings{min-width:160px}.shortcut-settings input{width:92px}}
