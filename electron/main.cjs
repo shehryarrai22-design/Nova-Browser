@@ -66,6 +66,29 @@ ipcMain.handle('nova:clear-download-history', (_event, ids) => {
   return true
 })
 
+ipcMain.handle('nova:picture-in-picture', async (_event, tabId) => {
+  const view = getView(tabId)
+  if (!view || view.webContents.isDestroyed()) return { ok:false, message:'Open a webpage first.' }
+  try {
+    const result = await view.webContents.executeJavaScript(`(async()=>{const videos=[...document.querySelectorAll('video')].filter(v=>v.readyState>=1&&!v.paused);const video=videos.sort((a,b)=>(b.videoWidth*b.videoHeight)-(a.videoWidth*a.videoHeight))[0]||[...document.querySelectorAll('video')].find(v=>v.readyState>=1);if(!video)return {ok:false,message:'No video was found on this page.'};try{if(video.disablePictureInPicture)video.disablePictureInPicture=false;await video.requestPictureInPicture();return {ok:true}}catch(e){return {ok:false,message:e.message||'Picture-in-Picture is not supported by this video.'}}})()`)
+    return result
+  } catch (error) { return { ok:false, message:error.message || 'Could not start Picture-in-Picture.' } }
+})
+
+const installedSiteApps = new Map()
+ipcMain.handle('nova:install-site-app', async (_event, { url, title }) => {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return { ok:false, message:'Only HTTP and HTTPS websites can be installed.' }
+  let parsed
+  try { parsed = new URL(url) } catch { return { ok:false, message:'Invalid website address.' } }
+  const key = parsed.origin
+  const existing = installedSiteApps.get(key)
+  if (existing && !existing.isDestroyed()) { existing.focus(); return { ok:true, alreadyOpen:true } }
+  const appWindow = new BrowserWindow({ width:1200, height:800, minWidth:700, minHeight:500, title:String(title || parsed.hostname).slice(0,100), backgroundColor:'#ffffff', autoHideMenuBar:true, webPreferences:{ contextIsolation:true, nodeIntegration:false, sandbox:true } })
+  installedSiteApps.set(key, appWindow)
+  appWindow.on('closed',()=>installedSiteApps.delete(key))
+  try { await appWindow.loadURL(url); return { ok:true } } catch (error) { installedSiteApps.delete(key); if(!appWindow.isDestroyed())appWindow.close(); return { ok:false, message:error.message || 'Could not open app window.' } }
+})
+
 ipcMain.handle('nova:set-reader-mode', async (_event, { tabId, enabled }) => {
   const view = getView(tabId)
   if (!view || view.webContents.isDestroyed()) return { ok: false, message: 'Open a webpage first.' }
