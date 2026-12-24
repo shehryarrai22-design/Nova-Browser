@@ -13,7 +13,7 @@ function formatBytes(n:number) { if(n>=1073741824)return (n/1073741824).toFixed(
 function formatSpeed(n:number) { return n>=1048576?(n/1048576).toFixed(2)+' MB/s':(n/1024).toFixed(0)+' KB/s' }
 const searchEngines={google:'https://www.google.com/search?q=',bing:'https://www.bing.com/search?q=',duckduckgo:'https://duckduckgo.com/?q=',brave:'https://search.brave.com/search?q=',ecosia:'https://www.ecosia.org/search?q='} as const
 type SearchEngine=keyof typeof searchEngines
-function resolveAddress(value:string,engine:SearchEngine='google') { const q=value.trim(); if(!q)return ''; if(/^https?:\\/\\//i.test(q))return q; if(/^[\\w.-]+\\.[a-z]{2,}([/:?#].*)?$/i.test(q))return 'https://'+q; return searchEngines[engine]+encodeURIComponent(q) }
+function resolveAddress(value:string,engine:SearchEngine='google') { const q=value.trim(); if(!q)return ''; if(q.startsWith('http://')||q.startsWith('https://'))return q; const host=q.split('/')[0].split('?')[0].split('#')[0]; if(host.includes('.')&&!q.includes(' '))return 'https://'+q; return searchEngines[engine]+encodeURIComponent(q) }
 export default function App() {
  const [tabGroups,setTabGroups]=useState<TabGroup[]>([])
  const [verticalTabs,setVerticalTabs]=useState(()=>localStorage.getItem('nova-vertical-tabs')==='on')
