@@ -65,3 +65,6 @@
 .group-chevron.collapsed{transform:rotate(-90deg)}
 .tab-group-add{width:23px;height:25px;border:0;border-radius:6px;background:transparent;color:#aeb8cb;font-size:17px;cursor:pointer}
 .tab-group .tab{min-width:105px;max-width:170px}
+
+.tab-group-move{width:22px;height:25px;border:0;border-radius:6px;background:transparent;color:#aeb8cb;font-size:15px;cursor:pointer}
+.tab-group-move:hover{background:#343052;color:white}
