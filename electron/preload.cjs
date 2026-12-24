@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('novaDesktop', {
   onFindShortcut: (callback) => { const listener = (_event, tabId) => callback(tabId); ipcRenderer.on('nova:find-shortcut', listener); return () => ipcRenderer.removeListener('nova:find-shortcut', listener) },
   getZoom: (tabId) => ipcRenderer.invoke('nova:get-zoom', tabId),
   setZoom: (tabId, factor) => ipcRenderer.invoke('nova:set-zoom', { tabId, factor }),
+  setFontSize: (percent) => ipcRenderer.invoke('nova:set-font-size', percent),
   onZoomChanged: (callback) => { const listener = (_event, data) => callback(data); ipcRenderer.on('nova:zoom-changed', listener); return () => ipcRenderer.removeListener('nova:zoom-changed', listener) },
   printPage: (tabId) => ipcRenderer.invoke('nova:print-page', tabId),
   savePagePdf: (tabId) => ipcRenderer.invoke('nova:save-page-pdf', tabId),
