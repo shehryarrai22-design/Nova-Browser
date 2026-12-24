@@ -235,6 +235,12 @@ function ensureView(tabId) {
   view = new WebContentsView({
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true }
   })
+  view.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && (input.control || input.meta) && String(input.key).toLowerCase() === 'f') {
+      event.preventDefault()
+      sendToRenderer('nova:find-shortcut', Number(id))
+    }
+  })
   view.webContents.setWindowOpenHandler(({ url }) => {
     sendToRenderer('nova:new-tab-request', { url })
     return { action: 'deny' }
