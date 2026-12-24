@@ -169,3 +169,17 @@
 .bookmark-folder-empty{padding:12px 9px;color:#8d99ad;font-size:11px}
 .bookmark-folder-delete{width:100%;margin-top:6px;padding:8px;border:1px solid #75404b;border-radius:6px;background:#38232c;color:#ffb7c1;text-align:left;font:11px 'DM Sans';cursor:pointer}
 .bookmark-folder-delete:hover{background:#512b37}
+
+
+/* Bookmark folder management */
+.bookmarks-bar{height:auto;min-height:37px;flex-wrap:wrap;row-gap:5px;padding-top:5px;padding-bottom:5px}
+.bookmark-folder-menu{min-width:250px}
+.bookmark-folder-entry{display:flex;align-items:center;gap:6px;padding:2px;border-radius:7px}
+.bookmark-folder-entry:hover{background:#222c40}
+.bookmark-folder-entry .bookmark-folder-item{min-width:0;flex:1}
+.bookmark-folder-entry select{width:104px;max-width:104px;height:26px;border:1px solid #3a455b;border-radius:6px;background:#20283a;color:#cbd3e2;padding:0 5px;font:9px 'DM Sans'}
+.bookmark-folder-rename-trigger{width:100%;padding:7px 9px;border:1px solid #3a455b;border-radius:6px;background:#20283a;color:#d4d9e7;text-align:left;font:10px 'DM Sans';cursor:pointer;margin:5px 0}
+.bookmark-folder-rename{display:flex;gap:5px;padding:5px 0;margin-bottom:5px}
+.bookmark-folder-rename input{min-width:0;flex:1;height:28px;border:1px solid #655bb0;border-radius:6px;background:#0e1420;color:#f1f2fa;padding:0 7px;font:10px 'DM Sans'}
+.bookmark-folder-rename button{border:1px solid #3a455b;border-radius:6px;background:#252e42;color:#dce2ef;padding:0 8px;font:9px 'DM Sans';cursor:pointer}
+.bookmark-folder-rename button[type="submit"]{background:#665bc0;border-color:#8175dc;color:#fff}
