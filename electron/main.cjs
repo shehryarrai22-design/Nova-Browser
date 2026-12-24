@@ -3,6 +3,7 @@ const path = require('node:path')
 const fs = require('node:fs')
 
 const views = new Map()
+const attachedViewIds = new Set()
 const incognitoTabIds = new Set()
 const pageFavicons = new Map()
 let mainWindow
@@ -444,11 +445,18 @@ function activateView(tabId) {
   }
   if (id) lastTabActiveAt.set(id, Date.now())
   if (!mainWindow) return
-  for (const [key, view] of views) {
-    if (key === id) {
-      if (!view.webContents.isDestroyed() && !mainWindow.contentView.children.includes(view)) mainWindow.contentView.addChildView(view)
-    } else if (mainWindow.contentView.children.includes(view)) {
-      mainWindow.contentView.removeChildView(view)
+  // Only touch views currently attached to the window, not every open background tab.
+  for (const attachedId of attachedViewIds) {
+    if (attachedId === id) continue
+    const view = views.get(attachedId)
+    if (view && mainWindow.contentView.children.includes(view)) mainWindow.contentView.removeChildView(view)
+    attachedViewIds.delete(attachedId)
+  }
+  if (id) {
+    const view = views.get(id)
+    if (view && !view.webContents.isDestroyed() && !attachedViewIds.has(id)) {
+      mainWindow.contentView.addChildView(view)
+      attachedViewIds.add(id)
     }
   }
   activeTabId = id
@@ -504,11 +512,17 @@ ipcMain.handle('nova:toggle-dev-tools', (_event, tabId) => {
 ipcMain.handle('nova:activate-split-tabs', (_event, tabIds) => {
   const ids = new Set((Array.isArray(tabIds) ? tabIds : []).map(String))
   if (!mainWindow) return false
-  for (const [key, view] of views) {
-    if (ids.has(key)) {
-      if (!view.webContents.isDestroyed() && !mainWindow.contentView.children.includes(view)) mainWindow.contentView.addChildView(view)
-    } else if (mainWindow.contentView.children.includes(view)) {
-      mainWindow.contentView.removeChildView(view)
+  for (const attachedId of attachedViewIds) {
+    if (ids.has(attachedId)) continue
+    const view = views.get(attachedId)
+    if (view && mainWindow.contentView.children.includes(view)) mainWindow.contentView.removeChildView(view)
+    attachedViewIds.delete(attachedId)
+  }
+  for (const id of ids) {
+    const view = views.get(id)
+    if (view && !view.webContents.isDestroyed() && !attachedViewIds.has(id)) {
+      mainWindow.contentView.addChildView(view)
+      attachedViewIds.add(id)
     }
   }
   activeTabId = Array.from(ids)[0] || null
@@ -525,6 +539,7 @@ ipcMain.handle('nova:close-tab', async (_event, tabId) => {
   const view = views.get(id)
   if (!view) return
   if (mainWindow && mainWindow.contentView.children.includes(view)) mainWindow.contentView.removeChildView(view)
+  attachedViewIds.delete(id)
   view.webContents.close()
   views.delete(id)
   if (activeTabId === id) activeTabId = null
