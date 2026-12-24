@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('novaDesktop', {
   },
   navigate: (tabId, url) => ipcRenderer.invoke('nova:navigate', { tabId, url }),
   activateTab: (tabId) => ipcRenderer.invoke('nova:activate-tab', tabId),
+  activateSplitTabs: (tabIds) => ipcRenderer.invoke('nova:activate-split-tabs', tabIds),
+  setViewBounds: (tabId, bounds) => ipcRenderer.invoke('nova:set-view-bounds', { tabId, bounds }),
   closeTab: (tabId) => ipcRenderer.invoke('nova:close-tab', tabId),
   setBounds: (bounds) => ipcRenderer.invoke('nova:set-bounds', bounds),
   back: (tabId) => ipcRenderer.invoke('nova:back', tabId),
