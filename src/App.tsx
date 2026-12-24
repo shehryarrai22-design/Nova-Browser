@@ -13,7 +13,7 @@ function resolveAddress(value:string) { const q=value.trim(); if(!q)return ''; i
 export default function App() {
  const [tabs,setTabs]=useState<Tab[]>([{id:1,title:'New tab',url:'',kind:'home',stack:[],index:-1}])
  const [active,setActive]=useState(1); const [address,setAddress]=useState(''); const [query,setQuery]=useState('')
- const [history,setHistory]=useState<Saved[]>(()=>read('nova-history')); const [bookmarks,setBookmarks]=useState<Saved[]>(()=>read('nova-bookmarks')); const [downloads,setDownloads]=useState<DownloadRecord[]>(()=>{localStorage.removeItem('nova-downloads');return []})
+ const [history,setHistory]=useState<Saved[]>(()=>read('nova-history')); const [bookmarks,setBookmarks]=useState<Saved[]>(()=>read('nova-bookmarks')); const [downloads,setDownloads]=useState<DownloadRecord[]>(()=>{try{return (JSON.parse(localStorage.getItem('nova-downloads')||'[]') as DownloadRecord[]).filter(item=>item.state!=='progressing')}catch{return []}})
  const [menu,setMenu]=useState(false); const [notice,setNotice]=useState(''); const [isLoading,setIsLoading]=useState(false); const [showShortcuts,setShowShortcuts]=useState(true); const [now,setNow]=useState(()=>new Date()); const [wallpaper,setWallpaper]=useState(()=>localStorage.getItem('nova-wallpaper')||'midnight'); const workspaceRef=useRef<HTMLElement | null>(null)
  const tab=tabs.find(t=>t.id===active) || tabs[0]
  useEffect(()=>{setAddress(tab.url);if(window.novaDesktop)void window.novaDesktop.activateTab(tab.kind==='page'?tab.id:null);setIsLoading(true);const timer=window.setTimeout(()=>setIsLoading(false),650);return()=>window.clearTimeout(timer)},[active,tab.url,tab.kind,tab.id])
