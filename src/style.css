@@ -338,3 +338,18 @@
 .app-shell[data-theme="crimson"] .tab,.app-shell[data-theme="crimson"] .address-bar,.app-shell[data-theme="crimson"] .bookmarks-bar,.app-shell[data-theme="crimson"] .settings-grid article{background:#4a292d;color:#ffeded;border-color:#704044}
 .app-shell[data-theme="crimson"] .tab.selected,.app-shell[data-theme="crimson"] .toolbar-toggle.active{background:#762f39;border-color:#d77b83}
 .theme-swatch.lavender{background:#8065bd}.theme-swatch.rose{background:#b85f83}.theme-swatch.sunset{background:#d47745}.theme-swatch.graphite{background:#555d66}.theme-swatch.emerald{background:#31835b}.theme-swatch.crimson{background:#a63845}
+
+
+/* Custom uploaded new-tab wallpapers */
+.home-screen.wallpaper-custom{background-position:center;background-repeat:no-repeat;background-size:cover}
+.wallpaper-upload-section{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid #30394d}
+.wallpaper-upload-section>b{width:100%;color:#edf0fa;font:600 12px 'DM Sans'}
+.wallpaper-upload-section>p{width:100%;margin:0 0 3px;color:#929eb3;font:10px/1.5 'DM Sans'}
+.wallpaper-upload-button{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid #8175dc;border-radius:7px;background:#665bc0;color:#fff;font:600 10px 'DM Sans';cursor:pointer}
+.wallpaper-upload-button:hover{background:#7669d5}
+.wallpaper-upload-button input{display:none}
+.wallpaper-reset-button{min-height:32px;padding:0 10px;border:1px solid #59404a;border-radius:7px;background:#38232c;color:#ffb7c1;font:10px 'DM Sans';cursor:pointer}
+.wallpaper-preset-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;width:100%;margin-top:5px}
+.wallpaper-preset-row>span{color:#aab5c9;font:10px 'DM Sans';margin-right:3px}
+.wallpaper-preset{padding:6px 9px;border:1px solid #3a455b;border-radius:7px;background:#20283a;color:#dce2ef;font:10px 'DM Sans';cursor:pointer}
+.wallpaper-preset.active{border-color:#9385f5;box-shadow:0 0 0 1px #9385f5}
