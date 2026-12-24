@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('novaDesktop', {
   isDesktop: true,
+  clearBrowsingData: (options) => ipcRenderer.invoke('nova:clear-browsing-data', options),
   setReaderMode: (tabId, enabled) => ipcRenderer.invoke('nova:set-reader-mode', { tabId, enabled }),
   openFindBar: (tabId) => ipcRenderer.invoke('nova:open-find-bar', tabId),
   onFindShortcut: (callback) => { const listener = (_event, tabId) => callback(tabId); ipcRenderer.on('nova:find-shortcut', listener); return () => ipcRenderer.removeListener('nova:find-shortcut', listener) },
