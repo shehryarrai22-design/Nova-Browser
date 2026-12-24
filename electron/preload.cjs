@@ -3,6 +3,8 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('novaDesktop', {
   isDesktop: true,
   setReaderMode: (tabId, enabled) => ipcRenderer.invoke('nova:set-reader-mode', { tabId, enabled }),
+  setAudioMuted: (tabId, muted) => ipcRenderer.invoke('nova:set-audio-muted', { tabId, muted }),
+  onAudioState: (callback) => { const listener = (_event, data) => callback(data); ipcRenderer.on('nova:audio-state', listener); return () => ipcRenderer.removeListener('nova:audio-state', listener) },
   setProtectionEnabled: (enabled) => ipcRenderer.invoke('nova:set-protection-enabled', enabled),
   getProtectionStats: () => ipcRenderer.invoke('nova:get-protection-stats'),
   onProtectionStats: (callback) => {
