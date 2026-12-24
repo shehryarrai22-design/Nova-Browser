@@ -183,3 +183,22 @@
 .bookmark-folder-rename input{min-width:0;flex:1;height:28px;border:1px solid #655bb0;border-radius:6px;background:#0e1420;color:#f1f2fa;padding:0 7px;font:10px 'DM Sans'}
 .bookmark-folder-rename button{border:1px solid #3a455b;border-radius:6px;background:#252e42;color:#dce2ef;padding:0 8px;font:9px 'DM Sans';cursor:pointer}
 .bookmark-folder-rename button[type="submit"]{background:#665bc0;border-color:#8175dc;color:#fff}
+
+
+/* Bookmark management is handled on the full Bookmarks page */
+.bookmark-folder-management{margin:14px 0 18px;padding:14px;border:1px solid #30394d;border-radius:12px;background:#171e2c}
+.bookmark-folder-management-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bookmark-folder-management-head b{color:#edf0fa;font:600 13px 'Space Grotesk'}
+.bookmark-folder-management-head p{margin:5px 0 0;color:#8995aa;font:10px 'DM Sans'}
+.bookmark-folder-management-row{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 8px;border-top:1px solid #30394d}
+.bookmark-folder-management-row>span{display:flex;align-items:center;gap:8px;min-width:0;flex:1;color:#d9deeb;font:11px 'DM Sans'}
+.bookmark-folder-management-row>span svg{color:#b7a8ff}
+.bookmark-folder-management-row button{padding:6px 10px;border:1px solid #3a455b;border-radius:7px;background:#222b3d;color:#d4d9e7;font:10px 'DM Sans';cursor:pointer}
+.bookmark-folder-management-row button:hover{background:#303a51}
+.bookmark-folder-management-row .bookmark-folder-delete-page{border-color:#75404b;background:#38232c;color:#ffb7c1}
+.bookmark-folder-management-row form{width:100%;display:flex;gap:6px}
+.bookmark-folder-management-row form input{flex:1;min-width:0;height:30px;border:1px solid #655bb0;border-radius:7px;background:#0e1420;color:#f1f2fa;padding:0 8px;font:11px 'DM Sans'}
+.bookmark-folder-management-row form button[type="submit"]{background:#665bc0;border-color:#8175dc;color:#fff}
+.bookmark-folder-manage{width:100%;margin-top:7px;padding:8px;border:1px solid #3a455b;border-radius:7px;background:#222b3d;color:#d4d9e7;text-align:left;font:10px 'DM Sans';cursor:pointer}
+.bookmark-folder-manage:hover{background:#303a51}
+.bookmark-folder-menu{min-width:220px}
