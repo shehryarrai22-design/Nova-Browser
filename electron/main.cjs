@@ -344,20 +344,14 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
 app.on('before-quit', () => {
   if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.close()
+  // Clear every download from Nova's popup/history whenever the browser exits.
   for (const [id, item] of activeDownloads) {
     try {
-      if (item.isDone()) continue
-      if (item.isPaused()) {
-        // A download the user paused intentionally remains resumable after restart.
-        downloadMetadata(item, id)
-      } else {
-        // Downloads still running when Nova closes are paused and removed from history.
-        item.pause()
-        dismissedDownloads.add(String(id))
-        delete savedDownloads[id]
-      }
+      if (!item.isDone()) item.pause()
     } catch {}
+    dismissedDownloads.add(String(id))
   }
+  savedDownloads = {}
   persistDownloads()
   persistDismissedDownloads()
   for (const view of views.values()) if (!view.webContents.isDestroyed()) view.webContents.close()
