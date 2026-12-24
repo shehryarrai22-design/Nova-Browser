@@ -9,6 +9,21 @@ let downloadsPopupWindow = null
 let activeTabId = null
 let downloadSequence = 0
 const activeDownloads = new Map()
+let protectionEnabled = true
+let protectionBlockedCount = 0
+const blockedAdAndTrackerHosts = [
+  'doubleclick.net', 'googlesyndication.com', 'googleadservices.com',
+  'adservice.google.com', 'adnxs.com', 'adsrvr.org', 'adform.net',
+  'taboola.com', 'outbrain.com', 'criteo.com', 'pubmatic.com',
+  'openx.net', 'rubiconproject.com', 'smartadserver.com', 'scorecardresearch.com',
+  'google-analytics.com', 'analytics.google.com', 'connect.facebook.net',
+  'pixel.facebook.com', 'analytics.tiktok.com', 'hotjar.com',
+  'segment.io', 'api.segment.io', 'clarity.ms'
+]
+function isBlockedAdOrTracker(hostname) {
+  const host = String(hostname || '').toLowerCase().replace(/^www\\./, '')
+  return blockedAdAndTrackerHosts.some(domain => host === domain || host.endsWith('.' + domain))
+}
 // Popup contents are session-only; the full download history is stored separately.
 let sessionPopupDownloads = []
 const downloadStatePath = path.join(app.getPath('userData'), 'nova-downloads.json')
@@ -50,6 +65,9 @@ ipcMain.handle('nova:clear-download-history', (_event, ids) => {
   persistDismissedDownloads()
   return true
 })
+
+ipcMain.handle('nova:set-protection-enabled', (_event, enabled) => { protectionEnabled = enabled !== false; return { enabled: protectionEnabled, blockedCount: protectionBlockedCount } })
+ipcMain.handle('nova:get-protection-stats', () => ({ enabled: protectionEnabled, blockedCount: protectionBlockedCount }))
 
 function sendToRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload)
@@ -291,6 +309,15 @@ ipcMain.handle('nova:open-external', (_event, url) => {
 })
 
 app.whenReady().then(() => {
+  session.defaultSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => {
+    if (!protectionEnabled || details.resourceType === 'mainFrame') return callback({})
+    let hostname = ''
+    try { hostname = new URL(details.url).hostname } catch {}
+    if (!isBlockedAdOrTracker(hostname)) return callback({})
+    protectionBlockedCount += 1
+    sendToRenderer('nova:protection-stats', { enabled: protectionEnabled, blockedCount: protectionBlockedCount })
+    callback({ cancel: true })
+  })
   session.defaultSession.on('will-download', (_event, item, sourceWebContents) => {
     // Save downloads directly to the user's Downloads folder without showing a save dialog.
     const suggestedName = path.basename(item.getFilename()) || 'download'
