@@ -136,3 +136,18 @@
 .folder-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .folder-create-submit{border:1px solid #8175dc;border-radius:9px;background:#665bc0;color:white;padding:9px 13px;font:600 11px 'DM Sans';cursor:pointer}
 .folder-create-submit:hover{background:#8175dc}
+
+
+.folder-add-website{display:grid;grid-template-columns:minmax(105px,.8fr) minmax(150px,1.2fr) auto;gap:7px;margin-bottom:8px}
+.folder-add-website input{height:34px;min-width:0;border:1px solid #3a455b;border-radius:8px;background:#0e1420;color:#edf0fa;padding:0 9px;outline:none;font:10px 'DM Sans'}
+.folder-add-website input:focus{border-color:#8175dc}
+.folder-add-website button{border:1px solid #8175dc;border-radius:8px;background:#665bc0;color:white;padding:0 12px;font:600 10px 'DM Sans';cursor:pointer}
+.folder-add-website button:hover{background:#8175dc}
+.folder-staged-list{display:flex;flex-direction:column;gap:4px;margin:0 0 9px;padding:5px;border:1px solid #30394d;border-radius:9px}
+.folder-staged-list>div{display:flex;align-items:center;gap:10px;padding:6px}
+.folder-staged-list span{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.folder-staged-list b{font-size:10px;color:#e9edf6;font-weight:600}
+.folder-staged-list small{font-size:9px;color:#8995aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-staged-list button{border:1px solid #414c62;border-radius:6px;background:transparent;color:#c3cada;padding:5px 7px;font:9px 'DM Sans';cursor:pointer}
+.folder-staged-list button:hover{background:#35252d;color:#ffaaaa;border-color:#80505c}
+@media(max-width:520px){.folder-add-website{grid-template-columns:1fr}.folder-add-website button{height:32px}}
