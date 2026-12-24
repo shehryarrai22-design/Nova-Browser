@@ -167,7 +167,13 @@ function ensureView(tabId) {
     }
     if (template.length) Menu.buildFromTemplate(template).popup({ window: mainWindow })
   })
-  view.webContents.on('audio-state-changed', (_event, audible) => sendToRenderer('nova:audio-state', { tabId: id, audible, muted: view.webContents.isAudioMuted() }))
+  const publishAudioState = (audible = view.webContents.isCurrentlyAudible()) => {
+    if (!view.webContents.isDestroyed()) sendToRenderer('nova:audio-state', { tabId: id, audible: Boolean(audible), muted: view.webContents.isAudioMuted() })
+  }
+  view.webContents.on('audio-state-changed', (_event, audible) => publishAudioState(audible))
+  view.webContents.on('media-started-playing', () => publishAudioState(true))
+  view.webContents.on('media-paused', () => publishAudioState(false))
+  view.webContents.on('did-finish-load', () => publishAudioState())
   view.webContents.on('page-title-updated', (_event, title) => sendToRenderer('nova:page-title', { tabId: id, title }))
   view.webContents.on('page-favicon-updated', (_event, favicons) => {
     const favicon = Array.isArray(favicons) ? favicons[0] : undefined
