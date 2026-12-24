@@ -151,3 +151,21 @@
 .folder-staged-list button{border:1px solid #414c62;border-radius:6px;background:transparent;color:#c3cada;padding:5px 7px;font:9px 'DM Sans';cursor:pointer}
 .folder-staged-list button:hover{background:#35252d;color:#ffaaaa;border-color:#80505c}
 @media(max-width:520px){.folder-add-website{grid-template-columns:1fr}.folder-add-website button{height:32px}}
+
+
+/* Bookmark folders on the bookmarks bar */
+.bookmarks-bar{position:relative;z-index:30;overflow:visible}
+.bookmark-folder-wrap{position:relative;flex:0 0 auto}
+.bookmark-folder-chip{height:26px;max-width:150px;display:flex;align-items:center;gap:6px;padding:0 9px;border:1px solid #30394d;border-radius:7px;background:#1a2130;color:#c5cce0;font:11px 'DM Sans';cursor:pointer;white-space:nowrap}
+.bookmark-folder-chip:hover,.bookmark-folder-chip.active{background:#292744;border-color:#655b9c;color:#fff}
+.bookmark-folder-chip>span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+.bookmark-folder-icon{color:#b7a8ff;font-size:12px}
+.bookmark-folder-menu{position:absolute;top:32px;left:0;z-index:1000;min-width:220px;max-width:300px;max-height:320px;overflow:auto;padding:7px;background:#171e2c;border:1px solid #39445b;border-radius:10px;box-shadow:0 12px 35px #0009}
+.bookmark-folder-menu-title{padding:7px 9px 9px;color:#f0edff;font-size:12px;font-weight:700;border-bottom:1px solid #30394d;margin-bottom:5px}
+.bookmark-folder-item{width:100%;display:flex;align-items:center;gap:9px;padding:8px;border:0;border-radius:6px;background:transparent;color:#d1d7e5;text-align:left;font:11px 'DM Sans';cursor:pointer}
+.bookmark-folder-item:hover{background:#293348}
+.bookmark-folder-item img{width:16px;height:16px}
+.bookmark-folder-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bookmark-folder-empty{padding:12px 9px;color:#8d99ad;font-size:11px}
+.bookmark-folder-delete{width:100%;margin-top:6px;padding:8px;border:1px solid #75404b;border-radius:6px;background:#38232c;color:#ffb7c1;text-align:left;font:11px 'DM Sans';cursor:pointer}
+.bookmark-folder-delete:hover{background:#512b37}
