@@ -2,6 +2,9 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('novaDesktop', {
   isDesktop: true,
+  getCookies: () => ipcRenderer.invoke('nova:get-cookies'),
+  removeCookie: (item) => ipcRenderer.invoke('nova:remove-cookie', item),
+  removeAllCookies: () => ipcRenderer.invoke('nova:remove-all-cookies'),
   clearBrowsingData: (options) => ipcRenderer.invoke('nova:clear-browsing-data', options),
   setReaderMode: (tabId, enabled) => ipcRenderer.invoke('nova:set-reader-mode', { tabId, enabled }),
   openFindBar: (tabId) => ipcRenderer.invoke('nova:open-find-bar', tabId),
