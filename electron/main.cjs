@@ -8,6 +8,11 @@ const pageFavicons = new Map()
 let mainWindow
 let downloadsPopupWindow = null
 let activeTabId = null
+let memorySaverEnabled = false
+let memorySaverTimer = null
+const lastTabActiveAt = new Map()
+const pinnedMemoryTabs = new Set()
+const suspendedMemoryTabs = new Set()
 let downloadSequence = 0
 const activeDownloads = new Map()
 let protectionEnabled = true
@@ -416,6 +421,12 @@ function ensureView(tabId, incognito = false) {
 
 function activateView(tabId) {
   const id = tabId === null ? null : String(tabId)
+  if (id && suspendedMemoryTabs.has(id)) {
+    suspendedMemoryTabs.delete(id)
+    const suspendedView = getView(id)
+    if (suspendedView && !suspendedView.webContents.isDestroyed()) suspendedView.webContents.reload()
+  }
+  if (id) lastTabActiveAt.set(id, Date.now())
   if (!mainWindow) return
   for (const [key, view] of views) {
     if (key === id) {
@@ -426,6 +437,30 @@ function activateView(tabId) {
   }
   activeTabId = id
 }
+
+function runMemorySaver() {
+  if (!memorySaverEnabled) return
+  const now = Date.now()
+  for (const [id, view] of views) {
+    if (id === activeTabId || pinnedMemoryTabs.has(id) || suspendedMemoryTabs.has(id)) continue
+    if (!view || view.webContents.isDestroyed() || view.webContents.isCurrentlyAudible()) continue
+    const lastActive = lastTabActiveAt.get(id) || now
+    if (now - lastActive < 10 * 60 * 1000) continue
+    try { view.webContents.forcefullyCrashRenderer(); suspendedMemoryTabs.add(id) }
+    catch (error) { console.warn('Could not suspend inactive tab:', error) }
+  }
+}
+ipcMain.handle('nova:set-memory-saver', (_event, enabled) => {
+  memorySaverEnabled = Boolean(enabled)
+  if (memorySaverTimer) clearInterval(memorySaverTimer)
+  memorySaverTimer = memorySaverEnabled ? setInterval(runMemorySaver, 30 * 1000) : null
+  return { ok: true, enabled: memorySaverEnabled }
+})
+ipcMain.handle('nova:set-pinned-memory-tabs', (_event, ids) => {
+  pinnedMemoryTabs.clear()
+  for (const id of Array.isArray(ids) ? ids : []) pinnedMemoryTabs.add(String(id))
+  return true
+})
 
 ipcMain.handle('nova:set-audio-muted', (_event, { tabId, muted }) => {
   const view = getView(tabId)
@@ -470,6 +505,7 @@ ipcMain.handle('nova:close-tab', async (_event, tabId) => {
   view.webContents.close()
   views.delete(id)
   if (activeTabId === id) activeTabId = null
+  lastTabActiveAt.delete(id); pinnedMemoryTabs.delete(id); suspendedMemoryTabs.delete(id)
   if (incognitoTabIds.has(id)) {
     incognitoTabIds.delete(id)
     if (incognitoTabIds.size === 0) {
