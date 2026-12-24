@@ -66,6 +66,36 @@ ipcMain.handle('nova:clear-download-history', (_event, ids) => {
   return true
 })
 
+ipcMain.handle('nova:set-reader-mode', async (_event, { tabId, enabled }) => {
+  const view = getView(tabId)
+  if (!view || view.webContents.isDestroyed()) return { ok: false, message: 'Open a webpage first.' }
+  const script = enabled ? `(() => {
+    if (window.__novaReaderActive) return true;
+    const source = document.querySelector('article, main, [role="main"]') || document.body;
+    const clone = source.cloneNode(true);
+    clone.querySelectorAll('script, style, nav, header, footer, aside, form, button, iframe, [aria-hidden="true"], [role="navigation"], [role="complementary"]').forEach(el => el.remove());
+    const content = clone.innerHTML.trim();
+    const text = (clone.innerText || '').trim();
+    if (text.length < 180) return false;
+    window.__novaReaderOriginal = document.body.innerHTML;
+    window.__novaReaderTitle = document.title;
+    document.body.innerHTML = '';
+    const style = document.createElement('style');
+    style.id = 'nova-reader-style';
+    style.textContent = 'html,body{margin:0!important;min-height:100%!important;background:#f6f1e7!important;color:#28251f!important;font-family:Georgia,serif!important}#nova-reader{max-width:780px;margin:0 auto;padding:28px 34px 80px;font:19px/1.85 Georgia,serif;color:inherit}#nova-reader-bar{position:sticky;top:0;z-index:2147483647;display:flex;justify-content:center;gap:8px;padding:12px;background:#e9e0d1;border-bottom:1px solid #d4c9b8;font:13px Arial,sans-serif}#nova-reader-bar button{border:1px solid #b8ad9d;border-radius:7px;padding:7px 11px;background:#fff;color:#28251f;cursor:pointer}#nova-reader h1{font:700 2.1em/1.2 Georgia,serif;margin:25px 0}#nova-reader img{max-width:100%;height:auto;border-radius:8px}#nova-reader p{margin:0 0 1.2em}#nova-reader a{color:#6654ad}#nova-reader.dark{background:#171a21;color:#e5e2dc}#nova-reader.sepia{background:#f1e2c6;color:#493b2b}body:has(#nova-reader.dark){background:#171a21!important}body:has(#nova-reader.sepia){background:#f1e2c6!important}body:has(#nova-reader.dark) #nova-reader-bar,body:has(#nova-reader.sepia) #nova-reader-bar{background:#242936;border-color:#41495b}body:has(#nova-reader.dark) #nova-reader-bar button,body:has(#nova-reader.sepia) #nova-reader-bar button{background:#343b4c;color:#eee;border-color:#515b70}@media(max-width:600px){#nova-reader{padding:20px 18px;font-size:17px}}';
+    document.head.appendChild(style);
+    const bar = document.createElement('div'); bar.id='nova-reader-bar';
+    const theme = document.createElement('button'); theme.textContent='Theme'; theme.onclick=()=>{const r=document.getElementById('nova-reader');r.classList.toggle('dark');if(!r.classList.contains('dark'))r.classList.toggle('sepia')};
+    const smaller = document.createElement('button'); smaller.textContent='A−'; smaller.onclick=()=>{const r=document.getElementById('nova-reader');r.style.fontSize=Math.max(14,(parseFloat(getComputedStyle(r).fontSize)-1))+'px'};
+    const larger = document.createElement('button'); larger.textContent='A+'; larger.onclick=()=>{const r=document.getElementById('nova-reader');r.style.fontSize=Math.min(30,(parseFloat(getComputedStyle(r).fontSize)+1))+'px'};
+    const close = document.createElement('button'); close.textContent='Exit Reader Mode'; close.onclick=()=>{document.body.innerHTML=window.__novaReaderOriginal||'';const s=document.getElementById('nova-reader-style');if(s)s.remove();window.__novaReaderActive=false};
+    bar.append(theme,smaller,larger,close);
+    const reader=document.createElement('article');reader.id='nova-reader';reader.innerHTML='<h1>'+String(window.__novaReaderTitle||document.title).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</h1>'+content;
+    document.body.append(bar,reader);window.__novaReaderActive=true;return true;
+  })()` : `(() => { if (!window.__novaReaderActive) return true; document.body.innerHTML=window.__novaReaderOriginal||''; const s=document.getElementById('nova-reader-style');if(s)s.remove();window.__novaReaderActive=false;return true })()`
+  try { const ok = await view.webContents.executeJavaScript(script); return { ok: !!ok, message: ok ? '' : 'This page does not contain enough article text.' } }
+  catch (error) { return { ok: false, message: 'Could not activate Reader Mode on this page.' } }
+})
 ipcMain.handle('nova:set-protection-enabled', (_event, enabled) => { protectionEnabled = enabled !== false; return { enabled: protectionEnabled, blockedCount: protectionBlockedCount } })
 ipcMain.handle('nova:get-protection-stats', () => ({ enabled: protectionEnabled, blockedCount: protectionBlockedCount }))
 
