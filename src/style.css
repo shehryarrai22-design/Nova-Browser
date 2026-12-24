@@ -77,3 +77,5 @@
 
 .tab-audio-control.playing{color:#7fe0b9!important;background:rgba(80,190,150,.13)}
 .tab-audio-control:not(.playing){color:#9aa8bd}
+
+.quick-menu button small{margin-left:auto;color:#8f9bb2;font-size:9px;white-space:nowrap}.quick-menu button:disabled{opacity:.4;cursor:default}.quick-menu button:disabled:hover{background:transparent}
