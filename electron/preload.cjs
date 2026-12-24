@@ -2,6 +2,10 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('novaDesktop', {
   isDesktop: true,
+  getPasswords: () => ipcRenderer.invoke('nova:get-passwords'),
+  savePassword: (item) => ipcRenderer.invoke('nova:save-password', item),
+  deletePassword: (id) => ipcRenderer.invoke('nova:delete-password', id),
+  copyText: (value) => ipcRenderer.invoke('nova:copy-text', value),
   getCookies: () => ipcRenderer.invoke('nova:get-cookies'),
   removeCookie: (item) => ipcRenderer.invoke('nova:remove-cookie', item),
   removeAllCookies: () => ipcRenderer.invoke('nova:remove-all-cookies'),
