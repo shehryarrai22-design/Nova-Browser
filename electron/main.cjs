@@ -596,9 +596,9 @@ app.whenReady().then(() => {
   const persistPermissionDecisions = () => { try { fs.mkdirSync(path.dirname(permissionStorePath), { recursive:true }); fs.writeFileSync(permissionStorePath, JSON.stringify(permissionDecisions, null, 2), { mode:0o600 }) } catch (error) { console.error('Could not save website permissions:', error) } }
   ipcMain.handle('nova:get-site-permissions', () => ({ ok:true, permissions:permissionDecisions }))
   ipcMain.handle('nova:set-site-permission', (_event, { origin, permission, allowed } = {}) => {
-    if (typeof origin !== 'string' || typeof permission !== 'string' || !permissionNames.has(permission) || typeof allowed !== 'boolean') return { ok:false, message:'Invalid website permission.' }
+    if (typeof origin !== 'string' || typeof permission !== 'string' || !permissionNames.has(permission) || !(typeof allowed === 'boolean' || allowed === null)) return { ok:false, message:'Invalid website permission.' }
     try { const parsed = new URL(origin); if (!['http:','https:'].includes(parsed.protocol) || parsed.origin !== origin) return { ok:false, message:'Enter a valid website origin.' } } catch { return { ok:false, message:'Enter a valid website origin.' } }
-    permissionDecisions[origin] = { ...(permissionDecisions[origin] || {}), [permission]:allowed }
+    if (allowed === null) { if (permissionDecisions[origin]) { delete permissionDecisions[origin][permission]; if (!Object.keys(permissionDecisions[origin]).length) delete permissionDecisions[origin] } } else permissionDecisions[origin] = { ...(permissionDecisions[origin] || {}), [permission]:allowed }
     persistPermissionDecisions()
     return { ok:true, permissions:permissionDecisions }
   })
