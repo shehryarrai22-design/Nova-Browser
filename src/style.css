@@ -237,3 +237,16 @@
 @media(max-width:800px){.vertical-tabs-sidebar{width:170px}.vertical-tabs-enabled .top-chrome,.vertical-tabs-enabled .workspace{margin-left:170px}.shortcut-settings{min-width:160px}.shortcut-settings input{width:92px}}
 
 .translate-language{height:34px;max-width:82px;padding:0 7px;border:1px solid var(--line,#343b50);border-radius:8px;background:var(--surface,#1b2233);color:var(--text,#e9edf8);font-size:11px;outline:none}.toolbar-actions>button:disabled{opacity:.4;cursor:not-allowed}
+
+/* Browser appearance themes */
+.app-shell[data-theme="light"]{--theme-bg:#f2f4f8;--theme-panel:#ffffff;--theme-text:#202536;--theme-muted:#667085;--theme-border:#d9deea;color:var(--theme-text);background:var(--theme-bg)}
+.app-shell[data-theme="light"] .top-chrome,.app-shell[data-theme="light"] .management,.app-shell[data-theme="light"] .vertical-tabs-sidebar{background:#fff;color:#202536;border-color:#d9deea}
+.app-shell[data-theme="light"] .tab,.app-shell[data-theme="light"] .address-bar,.app-shell[data-theme="light"] .bookmarks-bar,.app-shell[data-theme="light"] .settings-grid article{background:#f5f6fa;color:#202536;border-color:#d9deea}
+.app-shell[data-theme="light"] .management p,.app-shell[data-theme="light"] .setting-value{color:#667085}
+.app-shell[data-theme="ocean"]{--theme-bg:#071c2b;background:#071c2b}
+.app-shell[data-theme="ocean"] .top-chrome,.app-shell[data-theme="ocean"] .vertical-tabs-sidebar{background:#0b293d;border-color:#17435a}
+.app-shell[data-theme="ocean"] .tab.selected,.app-shell[data-theme="ocean"] .toolbar-toggle.active{background:#15506a}
+.app-shell[data-theme="forest"]{--theme-bg:#10231c;background:#10231c}
+.app-shell[data-theme="forest"] .top-chrome,.app-shell[data-theme="forest"] .vertical-tabs-sidebar{background:#172f25;border-color:#315340}
+.app-shell[data-theme="forest"] .tab.selected,.app-shell[data-theme="forest"] .toolbar-toggle.active{background:#28543c}
+.theme-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.theme-choices button{display:flex;align-items:center;gap:7px;border:1px solid var(--line,#39435a);border-radius:9px;padding:8px 10px;background:var(--surface,#20283a);color:inherit;cursor:pointer}.theme-choices button.selected{outline:2px solid #8b7cf6;border-color:#8b7cf6}.theme-swatch{width:16px;height:16px;border-radius:50%;background:#111827}.theme-swatch.light{background:#f4f5f8;border:1px solid #cbd0dc}.theme-swatch.ocean{background:#0b4965}.theme-swatch.forest{background:#28543c}
