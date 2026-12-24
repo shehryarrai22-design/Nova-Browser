@@ -2,6 +2,13 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('novaDesktop', {
   isDesktop: true,
+  setProtectionEnabled: (enabled) => ipcRenderer.invoke('nova:set-protection-enabled', enabled),
+  getProtectionStats: () => ipcRenderer.invoke('nova:get-protection-stats'),
+  onProtectionStats: (callback) => {
+    const listener = (_event, data) => callback(data)
+    ipcRenderer.on('nova:protection-stats', listener)
+    return () => ipcRenderer.removeListener('nova:protection-stats', listener)
+  },
   navigate: (tabId, url) => ipcRenderer.invoke('nova:navigate', { tabId, url }),
   activateTab: (tabId) => ipcRenderer.invoke('nova:activate-tab', tabId),
   closeTab: (tabId) => ipcRenderer.invoke('nova:close-tab', tabId),
