@@ -589,23 +589,39 @@ ipcMain.handle('nova:open-external', (_event, url) => {
 })
 
 app.whenReady().then(() => {
-  const permissionNames = new Set(['media','geolocation','notifications','midi','midiSysex','clipboard-read','fullscreen','pointerLock'])
-  const permissionDecisions = new Map()
-  session.defaultSession.setPermissionRequestHandler(async (webContents, permission, callback, details) => {
+  const permissionNames = new Set(['media','geolocation','notifications','clipboard-read'])
+  const permissionStorePath = path.join(app.getPath('userData'), 'nova-site-permissions.json')
+  let permissionDecisions = {}
+  try { permissionDecisions = JSON.parse(fs.readFileSync(permissionStorePath, 'utf8')) || {} } catch {}
+  const persistPermissionDecisions = () => { try { fs.mkdirSync(path.dirname(permissionStorePath), { recursive:true }); fs.writeFileSync(permissionStorePath, JSON.stringify(permissionDecisions, null, 2), { mode:0o600 }) } catch (error) { console.error('Could not save website permissions:', error) } }
+  ipcMain.handle('nova:get-site-permissions', () => ({ ok:true, permissions:permissionDecisions }))
+  ipcMain.handle('nova:set-site-permission', (_event, { origin, permission, allowed } = {}) => {
+    if (typeof origin !== 'string' || typeof permission !== 'string' || !permissionNames.has(permission) || typeof allowed !== 'boolean') return { ok:false, message:'Invalid website permission.' }
+    try { const parsed = new URL(origin); if (!['http:','https:'].includes(parsed.protocol) || parsed.origin !== origin) return { ok:false, message:'Enter a valid website origin.' } } catch { return { ok:false, message:'Enter a valid website origin.' } }
+    permissionDecisions[origin] = { ...(permissionDecisions[origin] || {}), [permission]:allowed }
+    persistPermissionDecisions()
+    return { ok:true, permissions:permissionDecisions }
+  })
+  ipcMain.handle('nova:remove-site-permissions', (_event, origin) => {
+    if (typeof origin !== 'string' || !permissionDecisions[origin]) return { ok:false, message:'Website permissions not found.' }
+    delete permissionDecisions[origin]
+    persistPermissionDecisions()
+    return { ok:true, permissions:permissionDecisions }
+  })
+  session.defaultSession.setPermissionRequestHandler(async (_webContents, permission, callback, details) => {
     if (!permissionNames.has(permission) || !mainWindow || mainWindow.isDestroyed()) return callback(false)
-    const origin = details?.requestingUrl ? (()=>{try{return new URL(details.requestingUrl).origin}catch{return 'this website'}})() : 'this website'
-    const key = `${origin}|${permission}`
-    if (permissionDecisions.has(key)) return callback(permissionDecisions.get(key))
-    const labels = { media:'camera or microphone', geolocation:'your location', notifications:'notifications', midi:'MIDI devices', midiSysex:'MIDI devices', 'clipboard-read':'clipboard access', fullscreen:'full-screen mode', pointerLock:'mouse control' }
-    const answer = await dialog.showMessageBox(mainWindow, { type:'question', buttons:['Allow','Block'], defaultId:1, cancelId:1, title:'Website permission request', message:`Allow ${origin} to access ${labels[permission] || permission}?`, detail:'Only allow access if you trust this website.' })
+    const origin = details?.requestingUrl ? (()=>{try{return new URL(details.requestingUrl).origin}catch{return ''}})() : ''
+    if (!origin) return callback(false)
+    const saved = permissionDecisions[origin]?.[permission]
+    if (typeof saved === 'boolean') return callback(saved)
+    const labels = { media:'camera or microphone', geolocation:'your location', notifications:'notifications', 'clipboard-read':'clipboard access' }
+    const answer = await dialog.showMessageBox(mainWindow, { type:'question', buttons:['Allow','Block'], defaultId:1, cancelId:1, title:'Website permission request', message:`Allow ${origin} to access ${labels[permission] || permission}?`, detail:'Your choice will be saved. You can change it later in Settings → Website permissions.' })
     const allowed = answer.response === 0
-    permissionDecisions.set(key, allowed)
+    permissionDecisions[origin] = { ...(permissionDecisions[origin] || {}), [permission]:allowed }
+    persistPermissionDecisions()
     callback(allowed)
   })
-  session.defaultSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
-    const key = `${requestingOrigin}|${permission}`
-    return permissionDecisions.get(key) === true
-  })
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => permissionNames.has(permission) ? permissionDecisions[requestingOrigin]?.[permission] === true : false)
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => {
     if (!protectionEnabled || details.resourceType === 'mainFrame') return callback({})
     let hostname = ''
