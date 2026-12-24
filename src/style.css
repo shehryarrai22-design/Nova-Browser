@@ -278,3 +278,24 @@
 
 /* Private browsing indicator */
 .private-mode-indicator{display:inline-flex;align-items:center;flex:0 0 auto;padding:4px 8px;border:1px solid #7466c9;border-radius:7px;background:#29234a;color:#d4ccff;font:600 10px 'DM Sans';letter-spacing:.2px}
+
+/* Password manager */
+.password-manager-dialog{width:min(720px,calc(100vw - 32px));max-height:min(82vh,760px);display:flex;flex-direction:column}
+.password-manager-toolbar{display:flex;gap:8px;padding:12px 18px}
+.password-manager-toolbar input{flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid #343e53;border-radius:8px;background:#171d2b;color:#edf0fa;font:12px 'DM Sans';outline:none}
+.password-entry-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:13px 18px;border-top:1px solid #30394d;border-bottom:1px solid #30394d}
+.password-entry-form>label{display:flex;flex-direction:column;gap:6px;color:#cbd3e2;font-size:11px}
+.password-entry-form>label:first-child{grid-column:1/-1}
+.password-entry-form input{width:100%;height:34px;padding:0 9px;border:1px solid #3a455b;border-radius:7px;background:#0e1420;color:#edf0fa;font:11px 'DM Sans';outline:none}
+.password-entry-field{display:flex;gap:6px}.password-entry-field input{min-width:0;flex:1}
+.password-entry-form .folder-dialog-actions{grid-column:1/-1;margin:0}
+.password-manager-list{overflow:auto;min-height:90px;max-height:45vh;padding:0 18px}
+.password-manager-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #30394d}
+.password-manager-info{display:flex;flex-direction:column;gap:5px;min-width:0}
+.password-manager-info b{color:#edf0fa;font-size:12px;overflow-wrap:anywhere}
+.password-manager-info small,.password-manager-note{color:#929eb3;font-size:10px;overflow-wrap:anywhere}
+.password-manager-info code{color:#d7d0ff;font-size:11px;overflow-wrap:anywhere;white-space:pre-wrap}
+.password-manager-actions{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.password-manager-actions button{font-size:10px;padding:6px 8px}
+.password-manager-note{padding:0 18px 10px;line-height:1.5}
+@media(max-width:560px){.password-entry-form{grid-template-columns:1fr}.password-entry-form>label:first-child,.password-entry-form .folder-dialog-actions{grid-column:auto}.password-manager-row{align-items:flex-start;flex-direction:column}.password-manager-actions{justify-content:flex-start}}
