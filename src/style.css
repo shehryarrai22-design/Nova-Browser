@@ -202,3 +202,7 @@
 .bookmark-folder-manage{width:100%;margin-top:7px;padding:8px;border:1px solid #3a455b;border-radius:7px;background:#222b3d;color:#d4d9e7;text-align:left;font:10px 'DM Sans';cursor:pointer}
 .bookmark-folder-manage:hover{background:#303a51}
 .bookmark-folder-menu{min-width:220px}
+
+/* Nova Browser feature batch */
+.split-tab-select{max-width:115px;height:30px;border:1px solid #3a455b;border-radius:7px;background:#20283a;color:#dce2ef;font:10px 'DM Sans'}
+.workspace-split{display:block}
