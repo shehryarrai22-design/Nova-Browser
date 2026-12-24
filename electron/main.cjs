@@ -66,6 +66,18 @@ ipcMain.handle('nova:clear-download-history', (_event, ids) => {
   return true
 })
 
+ipcMain.handle('nova:clear-browsing-data', async (_event, options = {}) => {
+  const selected = options && typeof options === 'object' ? options : {}
+  try {
+    if (selected.cookies) await session.defaultSession.clearStorageData({ storages: ['cookies'] })
+    if (selected.cache) await session.defaultSession.clearCache()
+    if (selected.cookies) await session.defaultSession.clearStorageData({ storages: ['localstorage', 'indexdb', 'serviceworkers', 'cachestorage', 'websql'] })
+    return { ok: true }
+  } catch (error) {
+    return { ok: false, message: error.message || 'Could not clear browsing data.' }
+  }
+})
+
 ipcMain.handle('nova:picture-in-picture', async (_event, tabId) => {
   const view = getView(tabId)
   if (!view || view.webContents.isDestroyed()) return { ok:false, message:'Open a webpage first.' }
