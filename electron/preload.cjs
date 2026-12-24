@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('novaDesktop', {
   removeSitePermissions: (origin) => ipcRenderer.invoke('nova:remove-site-permissions', origin),
   setReaderMode: (tabId, enabled) => ipcRenderer.invoke('nova:set-reader-mode', { tabId, enabled }),
   openFindBar: (tabId) => ipcRenderer.invoke('nova:open-find-bar', tabId),
+  toggleDevTools: (tabId) => ipcRenderer.invoke('nova:toggle-dev-tools', tabId),
   onFindShortcut: (callback) => { const listener = (_event, tabId) => callback(tabId); ipcRenderer.on('nova:find-shortcut', listener); return () => ipcRenderer.removeListener('nova:find-shortcut', listener) },
   getZoom: (tabId) => ipcRenderer.invoke('nova:get-zoom', tabId),
   setZoom: (tabId, factor) => ipcRenderer.invoke('nova:set-zoom', { tabId, factor }),
