@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('novaDesktop', {
   isDesktop: true,
-  setProtectionEnabled: (enabled) => ipcRenderer.invoke('nova:set-protection-enabled', enabled),
+  setReaderMode: (tabId, enabled) => ipcRenderer.invoke('nova:set-reader-mode', { tabId, enabled }),\n  setProtectionEnabled: (enabled) => ipcRenderer.invoke('nova:set-protection-enabled', enabled),
   getProtectionStats: () => ipcRenderer.invoke('nova:get-protection-stats'),
   onProtectionStats: (callback) => {
     const listener = (_event, data) => callback(data)
