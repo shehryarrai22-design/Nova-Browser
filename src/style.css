@@ -102,3 +102,12 @@
 .tab-search-results small{font-size:10px;color:#8794aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab-search-results p{padding:18px;text-align:center;color:#929eb3;font-size:12px}
 @media(max-width:700px){.bookmark-tools{gap:6px}.bookmark-tools select,.bookmark-tools>input{flex:1;min-width:110px}.saved-item .bookmark-folder-select{max-width:95px}}
+
+/* Bookmarks bar actions */
+.bookmarks-bar .bookmarks-action{width:auto;height:26px;justify-content:center;padding:0 10px;margin-right:0;font-size:10px}
+.quick-folder-form{height:28px;display:flex;align-items:center;gap:4px;flex:0 0 auto;padding:2px 4px;border:1px solid #514a86;border-radius:7px;background:#1a1d30}
+.quick-folder-form input{width:112px;min-width:0;border:0;outline:0;background:transparent;color:#edf0fa;font:10px 'DM Sans'}
+.quick-folder-form input::placeholder{color:#8994aa}
+.quick-folder-form button{height:22px;padding:0 7px;border:0;border-radius:5px;background:#665bc0;color:white;font:600 9px 'DM Sans';cursor:pointer}
+.quick-folder-form button:hover{background:#8175dc}
+@media(max-width:700px){.bookmarks-bar .bookmarks-action{padding:0 7px;font-size:9px}.quick-folder-form input{width:78px}}
