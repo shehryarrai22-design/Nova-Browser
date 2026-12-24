@@ -74,3 +74,6 @@
 
 /* Per-tab audio status and mute control */
 .tab-audio-control{display:grid;place-items:center;flex:0 0 18px;width:18px;height:20px;border-radius:5px;color:#8fdfc8;opacity:.95;cursor:pointer}.tab-audio-control:hover{background:#303a51;color:#fff}.pinned-tab .tab-audio-control{position:absolute;left:1px;bottom:1px;width:15px;height:15px;background:#202b37;border-radius:50%;color:#8fdfc8}.pinned-tab .tab-audio-control svg{width:10px;height:10px}
+
+.tab-audio-control.playing{color:#7fe0b9!important;background:rgba(80,190,150,.13)}
+.tab-audio-control:not(.playing){color:#9aa8bd}
