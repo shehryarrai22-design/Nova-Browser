@@ -236,10 +236,23 @@ function ensureView(tabId) {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true }
   })
   view.webContents.on('before-input-event', (event, input) => {
-    if (input.type === 'keyDown' && (input.control || input.meta) && String(input.key).toLowerCase() === 'f') {
+    if (input.type !== 'keyDown' || !(input.control || input.meta)) return
+    const key = String(input.key || '').toLowerCase()
+    const code = String(input.code || '')
+    if (key === 'f') {
       event.preventDefault()
       sendToRenderer('nova:find-shortcut', Number(id))
+      return
     }
+    const zoomIn = key === '+' || key === 'add' || (code === 'Equal' && input.shift) || code === 'NumpadAdd'
+    const zoomOut = key === '-' || key === 'subtract' || code === 'Minus' || code === 'NumpadSubtract'
+    const zoomReset = key === '0' || code === 'Digit0' || code === 'Numpad0'
+    if (!zoomIn && !zoomOut && !zoomReset) return
+    event.preventDefault()
+    const current = view.webContents.getZoomFactor()
+    const next = zoomReset ? 1 : Math.max(0.25, Math.min(3, current + (zoomIn ? 0.1 : -0.1)))
+    view.webContents.setZoomFactor(next)
+    sendToRenderer('nova:zoom-changed', { tabId: Number(id), factor: next })
   })
   view.webContents.setWindowOpenHandler(({ url }) => {
     sendToRenderer('nova:new-tab-request', { url })
