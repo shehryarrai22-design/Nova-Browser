@@ -529,7 +529,9 @@ app.whenReady().then(() => {
   })
   const siteAppArg = process.argv.find(arg => arg.startsWith('--nova-site-app='))
   const startupSiteUrl = siteAppArg ? siteAppArg.slice('--nova-site-app='.length) : ''
-  if (startupSiteUrl && /^https?:\\/\\//i.test(startupSiteUrl)) {
+  let validStartupSiteUrl = false
+  try { const parsedStartupUrl = new URL(startupSiteUrl); validStartupSiteUrl = parsedStartupUrl.protocol === 'http:' || parsedStartupUrl.protocol === 'https:' } catch {}
+  if (validStartupSiteUrl) {
     createWindow()
     if (mainWindow) mainWindow.once('ready-to-show', () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close() })
     void createSiteAppWindow(startupSiteUrl, (()=>{try{return new URL(startupSiteUrl).hostname}catch{return 'Website'}})())
