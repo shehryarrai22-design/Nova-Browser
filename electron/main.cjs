@@ -66,6 +66,24 @@ ipcMain.handle('nova:clear-download-history', (_event, ids) => {
   return true
 })
 
+ipcMain.handle('nova:get-cookies', async () => {
+  try {
+    const cookies = await session.defaultSession.cookies.get({})
+    return { ok: true, cookies: cookies.map(cookie => ({ ...cookie, url: `${cookie.secure ? 'https' : 'http'}://${String(cookie.domain || '').replace(/^\\./, '')}${cookie.path || '/'}` })) }
+  } catch (error) { return { ok: false, message: error.message || 'Could not load cookies.' } }
+})
+ipcMain.handle('nova:remove-cookie', async (_event, item = {}) => {
+  try {
+    if (typeof item.url !== 'string' || typeof item.name !== 'string') return { ok: false, message: 'Invalid cookie.' }
+    await session.defaultSession.cookies.remove(item.url, item.name)
+    return { ok: true }
+  } catch (error) { return { ok: false, message: error.message || 'Could not delete cookie.' } }
+})
+ipcMain.handle('nova:remove-all-cookies', async () => {
+  try { await session.defaultSession.clearStorageData({ storages: ['cookies'] }); return { ok: true } }
+  catch (error) { return { ok: false, message: error.message || 'Could not delete cookies.' } }
+})
+
 ipcMain.handle('nova:clear-browsing-data', async (_event, options = {}) => {
   const selected = options && typeof options === 'object' ? options : {}
   try {
