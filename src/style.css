@@ -79,3 +79,26 @@
 .tab-audio-control:not(.playing){color:#9aa8bd}
 
 .quick-menu button small{margin-left:auto;color:#8f9bb2;font-size:9px;white-space:nowrap}.quick-menu button:disabled{opacity:.4;cursor:default}.quick-menu button:disabled:hover{background:transparent}
+
+
+/* Tab search and bookmark organization */
+.bookmark-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-12px 0 20px;padding:12px;border:1px solid #2d374b;border-radius:12px;background:#171e2c}
+.bookmark-tools select,.bookmark-tools>input,.bookmark-folder-select{height:32px;border:1px solid #3a455b;border-radius:8px;background:#20283a;color:#dce2ef;padding:0 9px;font:11px 'DM Sans';outline:none}
+.bookmark-tools>input{min-width:150px;flex:1}
+.bookmark-import{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.bookmark-import input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.bookmark-folder-select{max-width:130px}
+.tab-search-backdrop{position:fixed;inset:0;z-index:100;display:flex;justify-content:center;align-items:flex-start;padding:14vh 18px 20px;background:#050811a8;backdrop-filter:blur(5px)}
+.tab-search-dialog{width:min(560px,100%);max-height:min(600px,72vh);display:flex;flex-direction:column;overflow:hidden;border:1px solid #46516b;border-radius:16px;background:#171e2c;box-shadow:0 25px 90px #000b}
+.tab-search-heading{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid #30394d;color:#f0f2fa;font:600 13px 'Space Grotesk'}
+.tab-search-heading button{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#aab5c9;cursor:pointer}
+.tab-search-input{height:48px;display:flex;align-items:center;gap:10px;margin:12px;padding:0 12px;border:1px solid #655bb0;border-radius:10px;background:#0e1420;color:#a99df7}
+.tab-search-input input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f1f2fa;font:13px 'DM Sans'}
+.tab-search-results{overflow:auto;padding:0 12px 12px}
+.tab-search-results>button{width:100%;display:flex;align-items:center;gap:11px;padding:11px;border:0;border-radius:9px;background:transparent;color:#b8c2d4;text-align:left;cursor:pointer}
+.tab-search-results>button:hover{background:#283149}
+.tab-search-results>button>span{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.tab-search-results b{font-size:12px;color:#edf0fa}
+.tab-search-results small{font-size:10px;color:#8794aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab-search-results p{padding:18px;text-align:center;color:#929eb3;font-size:12px}
+@media(max-width:700px){.bookmark-tools{gap:6px}.bookmark-tools select,.bookmark-tools>input{flex:1;min-width:110px}.saved-item .bookmark-folder-select{max-width:95px}}
