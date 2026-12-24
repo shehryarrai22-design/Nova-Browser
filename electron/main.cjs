@@ -355,7 +355,7 @@ function ensureView(tabId, incognito = false) {
   let view = views.get(id)
   if (view) return view
   view = new WebContentsView({
-    webPreferences: { preload: path.join(__dirname, 'page-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, ...(incognito ? { partition: 'nova-incognito' } : {}) }
+    webPreferences: { preload: path.join(__dirname, 'page-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, backgroundThrottling: true, ...(incognito ? { partition: 'nova-incognito' } : {}) }
   })
   view.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return
