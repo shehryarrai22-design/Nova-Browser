@@ -303,6 +303,15 @@ function createWindow() {
   // Keep the browser interface at 100%; route zoom shortcuts to the active webpage.
   mainWindow.webContents.setZoomFactor(1)
   mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && (String(input.key || '').toLowerCase() === 'f12' || ((input.control || input.meta) && input.shift && String(input.key || '').toLowerCase() === 'i'))) {
+      const view = getView(activeTabId)
+      if (view && !view.webContents.isDestroyed()) {
+        event.preventDefault()
+        if (view.webContents.isDevToolsOpened()) view.webContents.closeDevTools()
+        else view.webContents.openDevTools({ mode:'detach' })
+        return
+      }
+    }
     if (handleZoomShortcut(event, input, activeTabId)) return
   })
   if (isDev) mainWindow.loadURL('http://127.0.0.1:5173')
@@ -348,8 +357,15 @@ function ensureView(tabId, incognito = false) {
     webPreferences: { preload: path.join(__dirname, 'page-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, ...(incognito ? { partition: 'nova-incognito' } : {}) }
   })
   view.webContents.on('before-input-event', (event, input) => {
-    if (input.type !== 'keyDown' || !(input.control || input.meta)) return
+    if (input.type !== 'keyDown') return
     const key = String(input.key || '').toLowerCase()
+    if (key === 'f12' || ((input.control || input.meta) && input.shift && key === 'i')) {
+      event.preventDefault()
+      if (view.webContents.isDevToolsOpened()) view.webContents.closeDevTools()
+      else view.webContents.openDevTools({ mode:'detach' })
+      return
+    }
+    if (!(input.control || input.meta)) return
     const code = String(input.code || '')
     if (key === 'f') {
       event.preventDefault()
@@ -481,7 +497,8 @@ ipcMain.handle('nova:activate-tab', (_event, tabId) => { activateView(tabId) })
 ipcMain.handle('nova:toggle-dev-tools', (_event, tabId) => {
   const view = getView(tabId)
   if (!view || view.webContents.isDestroyed()) return { ok:false, message:'Open a website first to use Developer Tools.' }
-  view.webContents.toggleDevTools()
+  if (view.webContents.isDevToolsOpened()) view.webContents.closeDevTools()
+  else view.webContents.openDevTools({ mode:'detach' })
   return { ok:true }
 })
 ipcMain.handle('nova:activate-split-tabs', (_event, tabIds) => {
