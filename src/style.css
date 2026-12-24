@@ -49,3 +49,6 @@
 @media(prefers-reduced-motion:reduce){.startup-screen *,.startup-screen:before,.startup-screen:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
 .protection-button{position:relative!important}.toolbar-actions .protection-button svg{width:17px;height:17px}.toolbar-actions .protection-button.enabled{color:#75d9b8}.toolbar-actions .protection-button.disabled{color:#8a94a8;opacity:.65}.protection-button span{position:absolute;right:-2px;top:-3px;min-width:13px;height:13px;padding:0 3px;border-radius:8px;background:#51478e;color:#fff;font:700 8px/13px 'DM Sans';text-align:center}
+
+.toolbar-actions .reader-active{color:#a99df7!important;background:#292544!important}
+.toolbar-actions>button:disabled{opacity:.35;cursor:default}
