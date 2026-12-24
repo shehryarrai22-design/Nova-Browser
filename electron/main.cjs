@@ -211,6 +211,11 @@ function createWindow() {
       sandbox: true
     }
   })
+  // Keep the browser interface at 100%; route zoom shortcuts to the active webpage.
+  mainWindow.webContents.setZoomFactor(1)
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (handleZoomShortcut(event, input, activeTabId)) return
+  })
   if (isDev) mainWindow.loadURL('http://127.0.0.1:5173')
   else mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'))
   mainWindow.once('ready-to-show', () => {
@@ -226,7 +231,25 @@ function createWindow() {
   })
 }
 
-function getView(tabId) { return views.get(String(tabId)) }
+function handleZoomShortcut(event, input, tabId) {
+  if (input.type !== 'keyDown' || !(input.control || input.meta)) return false
+  const key = String(input.key || '').toLowerCase()
+  const code = String(input.code || '')
+  const zoomIn = key === '+' || key === 'add' || (code === 'Equal' && input.shift) || code === 'NumpadAdd'
+  const zoomOut = key === '-' || key === 'subtract' || code === 'Minus' || code === 'NumpadSubtract'
+  const zoomReset = key === '0' || code === 'Digit0' || code === 'Numpad0'
+  if (!zoomIn && !zoomOut && !zoomReset) return false
+  event.preventDefault()
+  const view = getView(tabId)
+  if (!view || view.webContents.isDestroyed()) return true
+  const current = view.webContents.getZoomFactor()
+  const next = zoomReset ? 1 : Math.max(0.25, Math.min(3, current + (zoomIn ? 0.1 : -0.1)))
+  view.webContents.setZoomFactor(next)
+  sendToRenderer('nova:zoom-changed', { tabId: Number(tabId), factor: next })
+  return true
+}
+
+function getView(tabId) { return views.get(String(tabId)) }function getView(tabId) { return views.get(String(tabId)) }
 
 function ensureView(tabId) {
   const id = String(tabId)
@@ -244,15 +267,7 @@ function ensureView(tabId) {
       sendToRenderer('nova:find-shortcut', Number(id))
       return
     }
-    const zoomIn = key === '+' || key === 'add' || (code === 'Equal' && input.shift) || code === 'NumpadAdd'
-    const zoomOut = key === '-' || key === 'subtract' || code === 'Minus' || code === 'NumpadSubtract'
-    const zoomReset = key === '0' || code === 'Digit0' || code === 'Numpad0'
-    if (!zoomIn && !zoomOut && !zoomReset) return
-    event.preventDefault()
-    const current = view.webContents.getZoomFactor()
-    const next = zoomReset ? 1 : Math.max(0.25, Math.min(3, current + (zoomIn ? 0.1 : -0.1)))
-    view.webContents.setZoomFactor(next)
-    sendToRenderer('nova:zoom-changed', { tabId: Number(id), factor: next })
+    if (handleZoomShortcut(event, input, Number(id))) return
   })
   view.webContents.setWindowOpenHandler(({ url }) => {
     sendToRenderer('nova:new-tab-request', { url })
