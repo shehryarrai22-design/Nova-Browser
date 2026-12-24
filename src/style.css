@@ -304,3 +304,5 @@
 
 /* Drag-and-drop tab reordering */
 .tab-strip .tab[draggable="true"]{cursor:grab;user-select:none;-webkit-user-drag:element}.tab-strip .tab[draggable="true"]:active{cursor:grabbing}.tab-strip .tab.drag-over{border-color:#9185f4;box-shadow:inset 0 2px 0 #a79cff;background:#292744}.tab-strip .tab[draggable="true"]{transition:background .12s,border-color .12s,box-shadow .12s}
+
+.closed-windows-dialog{width:min(620px,calc(100vw - 36px))}.closed-window-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 14px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:12px;margin:8px 0}.closed-window-entry>div{display:flex;flex-direction:column;gap:5px;min-width:0}.closed-window-entry b{font-size:13px}.closed-window-entry small{font-size:11px;opacity:.68;overflow-wrap:anywhere}.closed-window-entry button{flex-shrink:0}
