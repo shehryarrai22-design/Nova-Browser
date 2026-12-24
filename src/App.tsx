@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { PictureInPicture2, AppWindow, Columns2, ArrowLeft, ArrowRight, BookOpen, Copy, RotateCcw, Bookmark, BookmarkCheck, ChevronDown, Clock3, Code2, Download, EllipsisVertical, Folder, FolderOpen, Globe2, History, Home, Keyboard, LockKeyhole, MoreHorizontal, PanelLeft, Pin, Plus, RefreshCw, Search, Settings, ShieldCheck, Sparkles, Star, Volume2, VolumeX, X } from 'lucide-react'
+import { PictureInPicture2, AppWindow, Columns2, ArrowLeft, ArrowRight, BookOpen, Copy, RotateCcw, Bookmark, BookmarkCheck, ChevronDown, Clock3, Code2, Download, EllipsisVertical, Folder, FolderOpen, Globe2, History, Home, Keyboard, LockKeyhole, MoreHorizontal, Minus, PanelLeft, Pin, Plus, RefreshCw, Search, Settings, ShieldCheck, Sparkles, Star, Volume2, VolumeX, X } from 'lucide-react'
 import './style.css'
 
 type Tab = { audioAudible?:boolean; audioMuted?:boolean; pinned?:boolean; groupId?:string; id:number; title:string; url:string; favicon?:string; kind:'home'|'page'|'history'|'bookmarks'|'downloads'|'settings'|'readingList'; stack:string[]; index:number }
