@@ -111,3 +111,5 @@
 .quick-folder-form button{height:22px;padding:0 7px;border:0;border-radius:5px;background:#665bc0;color:white;font:600 9px 'DM Sans';cursor:pointer}
 .quick-folder-form button:hover{background:#8175dc}
 @media(max-width:700px){.bookmarks-bar .bookmarks-action{padding:0 7px;font-size:9px}.quick-folder-form input{width:78px}}
+
+.bookmarks-actions-right{margin-left:auto;display:flex;align-items:center;gap:7px;flex:0 0 auto}
