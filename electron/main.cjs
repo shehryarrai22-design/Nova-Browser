@@ -478,6 +478,12 @@ ipcMain.handle('nova:navigate', async (_event, { tabId, url, incognito = false }
   return true
 })
 ipcMain.handle('nova:activate-tab', (_event, tabId) => { activateView(tabId) })
+ipcMain.handle('nova:toggle-dev-tools', (_event, tabId) => {
+  const view = getView(tabId)
+  if (!view || view.webContents.isDestroyed()) return { ok:false, message:'Open a website first to use Developer Tools.' }
+  view.webContents.toggleDevTools()
+  return { ok:true }
+})
 ipcMain.handle('nova:activate-split-tabs', (_event, tabIds) => {
   const ids = new Set((Array.isArray(tabIds) ? tabIds : []).map(String))
   if (!mainWindow) return false
