@@ -9,9 +9,9 @@
     "preview": "vite preview --host 0.0.0.0",
     "dev:desktop": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
     "desktop": "electron .",
-    "dist:win": "npm run build && electron-builder --win nsis",
+    "dist:win": "npm run build && electron-builder --win nsis --publish never",
     "dist:mac": "npm run build && electron-builder --mac dmg",
-    "dist:linux": "npm run build && electron-builder --linux AppImage deb"
+    "dist:linux": "npm run build && electron-builder --linux AppImage deb --publish never"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -43,22 +43,16 @@
     ],
     "asar": true,
     "mac": {
-      "target": [
-        "dmg"
-      ],
+      "target": ["dmg"],
       "category": "public.app-category.productivity"
     },
     "win": {
-      "target": [
-        "nsis"
-      ]
+      "target": ["nsis"]
     },
     "linux": {
-      "target": [
-        "AppImage",
-        "deb"
-      ],
-      "category": "Network;WebBrowser;"
+      "target": ["AppImage", "deb"],
+      "category": "Network;WebBrowser;",
+      "maintainer": "Nova Browser Team <maintainer@nova-browser.app>"
     },
     "nsis": {
       "oneClick": false,
