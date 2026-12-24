@@ -21,7 +21,7 @@ const blockedAdAndTrackerHosts = [
   'segment.io', 'api.segment.io', 'clarity.ms'
 ]
 function isBlockedAdOrTracker(hostname) {
-  const host = String(hostname || '').toLowerCase().replace(/^www\\./, '')
+  const host = String(hostname || '').toLowerCase().replace(/^www\./, '')
   return blockedAdAndTrackerHosts.some(domain => host === domain || host.endsWith('.' + domain))
 }
 // Popup contents are session-only; the full download history is stored separately.
