@@ -376,3 +376,10 @@
 .compact-mode-card{grid-column:1/-1}
 .compact-mode-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:320px;margin-top:12px;color:#aeb9cc;font:11px 'DM Sans'}
 .compact-mode-toggle input{width:16px;height:16px;accent-color:#8175dc;cursor:pointer}
+
+/* Keep the New Tab control reachable when many tabs are open */
+.tab-strip{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-right:92px}
+.tab-strip::-webkit-scrollbar{display:none}
+.tab-strip>.add-tab{position:sticky;right:0;z-index:4;flex:0 0 32px;background:#0a0e17;margin-left:auto}
+.tab-strip>.window-actions{position:sticky;right:0;z-index:5;flex:0 0 32px;background:#0a0e17;margin-left:0}
+.tab-strip>.add-tab:hover,.tab-strip>.window-actions button:hover{background:#20283a}
