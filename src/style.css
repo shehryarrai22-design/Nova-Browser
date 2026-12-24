@@ -52,3 +52,16 @@
 
 .toolbar-actions .reader-active{color:#a99df7!important;background:#292544!important}
 .toolbar-actions>button:disabled{opacity:.35;cursor:default}
+
+/* Tab groups */
+.tab-group-create{height:27px;flex:0 0 auto;padding:0 9px;border:1px solid #3c4260;border-radius:8px;background:#201f37;color:#c5bcff;font:600 10px 'DM Sans';cursor:pointer}
+.tab-group-create:hover,.tab-group-add:hover{background:#343052;color:white}
+.tab-group{display:flex;align-items:end;gap:3px;flex:0 0 auto;padding:0 4px 3px;border-bottom:2px solid var(--group-color,#8b7cf6);border-radius:8px 8px 0 0;background:#151b29}
+.tab-group-label{height:27px;display:flex;align-items:center;gap:6px;padding:0 7px;border:0;border-radius:7px;background:transparent;color:#e4e7f0;font:600 10px 'DM Sans';cursor:pointer;white-space:nowrap}
+.tab-group-label:hover{background:#252d40}
+.group-dot{width:7px;height:7px;border-radius:50%;background:var(--group-color,#8b7cf6)}
+.tab-group-label small{color:#9ba6bb;font-size:9px}
+.group-chevron{transition:transform .15s}
+.group-chevron.collapsed{transform:rotate(-90deg)}
+.tab-group-add{width:23px;height:25px;border:0;border-radius:6px;background:transparent;color:#aeb8cb;font-size:17px;cursor:pointer}
+.tab-group .tab{min-width:105px;max-width:170px}
