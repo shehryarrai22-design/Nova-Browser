@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, ChevronDown, Clock3, Code2, Download, Globe2, History, Home, LockKeyhole, MoreHorizontal, Plus, RefreshCw, Search, Settings, ShieldCheck, Sparkles, Star, X } from 'lucide-react'
 import './style.css'
 
-type Tab = { id:number; title:string; url:string; favicon?:string; kind:'home'|'page'|'history'|'bookmarks'|'downloads'|'settings'; stack:string[]; index:number }
+type Tab = { groupId?:string; id:number; title:string; url:string; favicon?:string; kind:'home'|'page'|'history'|'bookmarks'|'downloads'|'settings'; stack:string[]; index:number }
 type TabGroup = { id:string; name:string; color:string; collapsed:boolean }
 type DownloadRecord = { id:string; filename:string; url:string; sourceUrl?:string; favicon?:string; path:string; received:number; total:number; state:string; canResume?:boolean; time?:number; speedBps?:number; sampleTime?:number; remainingSeconds?:number; percent?:number }
 type Saved = { title:string; url:string; time:number; favicon?:string }
