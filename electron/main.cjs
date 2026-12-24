@@ -193,6 +193,9 @@ ipcMain.handle('nova:get-protection-stats', () => ({ enabled: protectionEnabled,
 function sendToRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload)
 }
+ipcMain.on('nova:page-pointer-down', (event) => {
+  if ([...views.values()].some(view => view.webContents === event.sender)) sendToRenderer('nova:page-pointer-down')
+})
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -256,7 +259,7 @@ function ensureView(tabId) {
   let view = views.get(id)
   if (view) return view
   view = new WebContentsView({
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true }
+    webPreferences: { preload: path.join(__dirname, 'page-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true }
   })
   view.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown' || !(input.control || input.meta)) return
