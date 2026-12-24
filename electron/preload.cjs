@@ -76,6 +76,7 @@ contextBridge.exposeInMainWorld('novaDesktop', {
     ipcRenderer.on('nova:new-tab-request', listener)
     return () => ipcRenderer.removeListener('nova:new-tab-request', listener)
   },
+  onPagePointerDown: (callback) => { const listener = () => callback(); ipcRenderer.on('nova:page-pointer-down', listener); return () => ipcRenderer.removeListener('nova:page-pointer-down', listener) },
   onWindowResize: (callback) => {
     const listener = () => callback()
     ipcRenderer.on('nova:window-resized', listener)
