@@ -71,3 +71,6 @@
 
 /* Pinned tabs */
 .tab-strip>.pinned-tab{width:43px;min-width:43px;max-width:43px;flex:0 0 43px;justify-content:center;gap:0;padding:0 8px;position:relative;border-radius:9px 9px 0 0}.tab-strip>.pinned-tab>span{display:none}.tab-strip>.pinned-tab>.tab-favicon{width:18px;height:18px;flex-basis:18px}.tab-strip>.pinned-tab>.pin-tab-control{position:absolute;right:1px;top:1px;width:13px;height:13px;display:grid;place-items:center;background:#272d42;border-radius:50%;color:#bdb3ff;opacity:1}.tab .pin-tab-control{display:grid;place-items:center;opacity:0;cursor:pointer}.tab:hover .pin-tab-control{opacity:.9}.tab .pin-tab-control:hover{color:#c7bcff;opacity:1}
+
+/* Per-tab audio status and mute control */
+.tab-audio-control{display:grid;place-items:center;flex:0 0 18px;width:18px;height:20px;border-radius:5px;color:#8fdfc8;opacity:.95;cursor:pointer}.tab-audio-control:hover{background:#303a51;color:#fff}.pinned-tab .tab-audio-control{position:absolute;left:1px;bottom:1px;width:15px;height:15px;background:#202b37;border-radius:50%;color:#8fdfc8}.pinned-tab .tab-audio-control svg{width:10px;height:10px}
