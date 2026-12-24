@@ -167,6 +167,7 @@ function ensureView(tabId) {
     }
     if (template.length) Menu.buildFromTemplate(template).popup({ window: mainWindow })
   })
+  view.webContents.on('audio-state-changed', (_event, audible) => sendToRenderer('nova:audio-state', { tabId: id, audible, muted: view.webContents.isAudioMuted() }))
   view.webContents.on('page-title-updated', (_event, title) => sendToRenderer('nova:page-title', { tabId: id, title }))
   view.webContents.on('page-favicon-updated', (_event, favicons) => {
     const favicon = Array.isArray(favicons) ? favicons[0] : undefined
@@ -209,6 +210,14 @@ function activateView(tabId) {
   }
   activeTabId = id
 }
+
+ipcMain.handle('nova:set-audio-muted', (_event, { tabId, muted }) => {
+  const view = getView(tabId)
+  if (!view || view.webContents.isDestroyed()) return { ok: false }
+  view.webContents.setAudioMuted(Boolean(muted))
+  sendToRenderer('nova:audio-state', { tabId: String(tabId), audible: view.webContents.isCurrentlyAudible(), muted: view.webContents.isAudioMuted() })
+  return { ok: true, muted: view.webContents.isAudioMuted() }
+})
 
 ipcMain.handle('nova:navigate', async (_event, { tabId, url }) => {
   if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) throw new Error('Only HTTP and HTTPS websites are supported.')
