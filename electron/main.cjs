@@ -320,6 +320,18 @@ function createWindow() {
   mainWindow.once('ready-to-show', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show()
   })
+  let uiCrashRecoveryAttempted = false
+  mainWindow.webContents.on('render-process-gone', (_event, details = {}) => {
+    console.error('Nova browser interface renderer exited:', details.reason, details.exitCode)
+    if (uiCrashRecoveryAttempted || !mainWindow || mainWindow.isDestroyed()) return
+    uiCrashRecoveryAttempted = true
+    setTimeout(() => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.reload()
+    }, 700)
+  })
+  mainWindow.webContents.on('did-finish-load', () => { uiCrashRecoveryAttempted = false })
+  mainWindow.on('unresponsive', () => console.warn('Nova Browser interface is temporarily unresponsive.'))
+  mainWindow.on('responsive', () => console.info('Nova Browser interface has recovered.'))
   mainWindow.on('resize', () => sendToRenderer('nova:window-resized'))
   mainWindow.on('minimize', () => {
     if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.close()
@@ -429,9 +441,34 @@ function ensureView(tabId, incognito = false) {
   })
   view.webContents.on('did-navigate', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url }))
   view.webContents.on('did-navigate-in-page', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url }))
+  let crashRecoveryAttempted = false
   view.webContents.on('did-fail-load', (_event, code, description, validatedURL, isMainFrame) => {
-    if (isMainFrame && code !== -3) sendToRenderer('nova:page-error', { tabId: id, description, url: validatedURL })
+    // Chromium reports -3 when a navigation is intentionally replaced or cancelled.
+    if (isMainFrame && code !== -3) {
+      sendToRenderer('nova:page-error', { tabId: id, description: description || 'The website could not be loaded.', url: validatedURL, errorCode: code })
+    }
   })
+  view.webContents.on('render-process-gone', (_event, details = {}) => {
+    const reason = details.reason || 'crashed'
+    console.error(`Nova tab renderer exited (${id}):`, reason, details.exitCode)
+    sendToRenderer('nova:page-error', {
+      tabId: id,
+      description: reason === 'oom' ? 'This tab ran out of memory. Reload the tab to continue.' : 'This tab stopped responding or crashed. Reload it to continue.',
+      url: view.webContents.getURL(),
+      crashed: true
+    })
+    // Attempt one automatic recovery for the active tab. A second crash is left
+    // to the user so a broken page cannot trigger an endless reload loop.
+    if (!crashRecoveryAttempted && String(activeTabId) === id && !view.webContents.isDestroyed()) {
+      crashRecoveryAttempted = true
+      setTimeout(() => {
+        if (String(activeTabId) === id && !view.webContents.isDestroyed()) {
+          view.webContents.reload()
+        }
+      }, 900)
+    }
+  })
+  view.webContents.on('did-finish-load', () => { crashRecoveryAttempted = false })
   views.set(id, view)
   return view
 }
