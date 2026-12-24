@@ -361,3 +361,18 @@
 
 /* Custom homepage setting */
 .homepage-setting{grid-column:1/-1}.homepage-setting-controls{display:flex;align-items:center;gap:8px;min-width:min(100%,420px)}.homepage-setting-controls input{flex:1;min-width:0;height:34px;padding:0 10px;border:1px solid #3a455b;border-radius:7px;background:#111827;color:#edf0fa;font:11px 'DM Sans';outline:none}.homepage-setting-controls input:focus{border-color:#8b7cf6;box-shadow:0 0 0 2px #8b7cf633}@media(max-width:560px){.homepage-setting-controls{width:100%}}
+
+
+/* Compact Browser Mode */
+.app-shell.compact-mode .tab-strip{height:35px;padding-top:3px;gap:4px}
+.app-shell.compact-mode .tab-strip .tab{height:30px;min-height:30px;padding-left:9px;padding-right:9px;gap:7px;font-size:10px}
+.app-shell.compact-mode .tab-strip .tab-favicon{width:14px;height:14px;flex-basis:14px}
+.app-shell.compact-mode .toolbar{min-height:43px;padding-top:4px;padding-bottom:4px;gap:7px}
+.app-shell.compact-mode .toolbar .nav-buttons button,.app-shell.compact-mode .toolbar .toolbar-actions>button{width:29px;height:29px}
+.app-shell.compact-mode .toolbar .nav-buttons svg,.app-shell.compact-mode .toolbar .toolbar-actions svg{width:15px;height:15px}
+.app-shell.compact-mode .toolbar .address-bar{height:32px;min-height:32px;border-radius:10px;padding-left:9px;padding-right:9px}
+.app-shell.compact-mode .bookmarks-bar{height:29px;min-height:29px;padding-left:14px;padding-right:14px;gap:5px}
+.app-shell.compact-mode .bookmarks-bar .bookmark-chip{height:22px}
+.compact-mode-card{grid-column:1/-1}
+.compact-mode-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:320px;margin-top:12px;color:#aeb9cc;font:11px 'DM Sans'}
+.compact-mode-toggle input{width:16px;height:16px;accent-color:#8175dc;cursor:pointer}
