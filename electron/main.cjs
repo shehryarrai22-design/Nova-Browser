@@ -9,6 +9,8 @@ let downloadsPopupWindow = null
 let activeTabId = null
 let downloadSequence = 0
 const activeDownloads = new Map()
+// Popup contents are session-only; the full download history is stored separately.
+let sessionPopupDownloads = []
 const downloadStatePath = path.join(app.getPath('userData'), 'nova-downloads.json')
 const dismissedDownloadsPath = path.join(app.getPath('userData'), 'nova-dismissed-downloads.json')
 let dismissedDownloads = new Set()
@@ -197,7 +199,7 @@ ipcMain.handle('nova:open-downloads-popup', (_event, downloads, automatic = fals
   if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) { if (automatic) { downloadsPopupWindow.focus(); return }; downloadsPopupWindow.close(); downloadsPopupWindow = null; return }
   const b = mainWindow.getBounds()
   downloadsPopupWindow = new BrowserWindow({ show:false, width:370, height:390, x:Math.max(b.x,b.x+b.width-390), y:b.y+112, parent:mainWindow, frame:false, resizable:false, movable:false, minimizable:false, maximizable:false, fullscreenable:false, skipTaskbar:true, alwaysOnTop:true, backgroundColor:'#1b2333', webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true} })
-  const initial = JSON.stringify(Array.isArray(downloads)?downloads.slice(0,5):[]).replace(/</g,'\\u003c')
+  const initial = JSON.stringify(sessionPopupDownloads.slice(0,5)).replace(/</g,'\\u003c')
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box}html{background:transparent}body{margin:0;background:#1b2333;color:#edf0fa;font:12px Arial;padding:14px;animation:popupIn .18s cubic-bezier(.2,.8,.2,1) both;transform-origin:top right}@keyframes popupIn{from{opacity:0;transform:translateY(-9px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #30394d}.meter{height:4px;background:#30394d;border-radius:8px;overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;background:#8275ed;border-radius:8px;transition:width .12s linear}.status{line-height:1.4}button{border:1px solid #3a455b;background:#252e42;color:#dce2ef;border-radius:7px;padding:6px 9px;cursor:pointer}.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #2c3548}.ico{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;background:#292f49;color:#a99df7;border-radius:9px;overflow:hidden}.ico img{width:20px;height:20px;object-fit:contain}.info{min-width:0;flex:1}.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.status{color:#9aa6bb;font-size:11px;margin-top:5px}.empty{text-align:center;color:#98a3b8;padding:32px 5px}</style></head><body><header><b>Recent downloads</b><button id="all">See all</button></header><div id="items"></div><script>
 const rows=${initial};
 const root=document.getElementById("items");
@@ -321,6 +323,7 @@ app.whenReady().then(() => {
       const remainingSeconds = speedBps > 0 && total > received ? (total - received) / speedBps : null
       const percent = total > 0 ? Math.min(100, received / total * 100) : null
       const payload = { id, filename: item.getFilename(), url: item.getURL(), sourceUrl: sourceWebContents?.getURL?.() || '', favicon: sourceWebContents ? pageFavicons.get(sourceWebContents.id) || '' : '', path: item.getSavePath(), received, total, speedBps, remainingSeconds, percent, canResume: item.canResume(), state }
+      sessionPopupDownloads = [payload, ...sessionPopupDownloads.filter(entry => entry.id !== id)].slice(0, 5)
       if (!dismissedDownloads.has(id)) {
         sendToRenderer('nova:download-update', payload)
         if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.webContents.send('nova:download-update', payload)
@@ -344,14 +347,18 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
 app.on('before-quit', () => {
   if (downloadsPopupWindow && !downloadsPopupWindow.isDestroyed()) downloadsPopupWindow.close()
-  // Clear every download from Nova's popup/history whenever the browser exits.
   for (const [id, item] of activeDownloads) {
     try {
-      if (!item.isDone()) item.pause()
+      if (item.isDone()) continue
+      if (item.isPaused()) {
+        downloadMetadata(item, id)
+      } else {
+        item.pause()
+        dismissedDownloads.add(String(id))
+        delete savedDownloads[id]
+      }
     } catch {}
-    dismissedDownloads.add(String(id))
   }
-  savedDownloads = {}
   persistDownloads()
   persistDismissedDownloads()
   for (const view of views.values()) if (!view.webContents.isDestroyed()) view.webContents.close()
