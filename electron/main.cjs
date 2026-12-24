@@ -540,10 +540,15 @@ ipcMain.handle('nova:close-tab', async (_event, tabId) => {
   if (!view) return
   if (mainWindow && mainWindow.contentView.children.includes(view)) mainWindow.contentView.removeChildView(view)
   attachedViewIds.delete(id)
+  // Release per-tab metadata alongside the WebContents so closed tabs do not
+  // leave favicon and activity records accumulating during long sessions.
+  pageFavicons.delete(view.webContents.id)
+  lastTabActiveAt.delete(id)
+  pinnedMemoryTabs.delete(id)
+  suspendedMemoryTabs.delete(id)
   view.webContents.close()
   views.delete(id)
   if (activeTabId === id) activeTabId = null
-  lastTabActiveAt.delete(id); pinnedMemoryTabs.delete(id); suspendedMemoryTabs.delete(id)
   if (incognitoTabIds.has(id)) {
     incognitoTabIds.delete(id)
     if (incognitoTabIds.size === 0) {
