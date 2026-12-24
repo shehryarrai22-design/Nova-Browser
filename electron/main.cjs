@@ -17,7 +17,6 @@ let downloadSequence = 0
 const activeDownloads = new Map()
 let protectionEnabled = true
 let protectionBlockedCount = 0
-let defaultFontSizePercent = 100
 const blockedAdAndTrackerHosts = [
   'doubleclick.net', 'googlesyndication.com', 'googleadservices.com',
   'adservice.google.com', 'adnxs.com', 'adsrvr.org', 'adform.net',
@@ -238,7 +237,6 @@ ipcMain.handle('nova:open-find-bar', async (_event, tabId) => {
 })
 ipcMain.handle('nova:get-zoom',(_event,tabId)=>{const view=getView(tabId);return view&&!view.webContents.isDestroyed()?view.webContents.getZoomFactor():1})
 ipcMain.handle('nova:set-zoom',(_event,{tabId,factor})=>{const view=getView(tabId);if(!view||view.webContents.isDestroyed())return false;view.webContents.setZoomFactor(Math.max(.25,Math.min(3,Number(factor)||1)));return true})
-ipcMain.handle('nova:set-font-size',(_event,percent)=>{defaultFontSizePercent=Math.max(75,Math.min(200,Number(percent)||100));for(const view of views.values())applyDefaultFontSize(view);return defaultFontSizePercent})
 ipcMain.handle('nova:print-page',async(_event,tabId)=>{const view=getView(tabId);if(!view||view.webContents.isDestroyed())return {ok:false,message:'Open a webpage first.'};return new Promise(resolve=>view.webContents.print({silent:false,printBackground:true},(success,reason)=>resolve(success?{ok:true}:{ok:false,message:reason||'Print was cancelled.'})))})
 ipcMain.handle('nova:save-page-pdf',async(_event,tabId)=>{const view=getView(tabId);if(!view||view.webContents.isDestroyed())return {ok:false,message:'Open a webpage first.'};const choice=await dialog.showSaveDialog(mainWindow,{title:'Save webpage as PDF',defaultPath:path.join(app.getPath('documents'),'webpage.pdf'),filters:[{name:'PDF document',extensions:['pdf']}]});if(choice.canceled||!choice.filePath)return {ok:false,cancelled:true};try{const data=await view.webContents.printToPDF({printBackground:true,preferCSSPageSize:true});fs.writeFileSync(choice.filePath,data);return {ok:true,path:choice.filePath}}catch(error){return {ok:false,message:error.message||'Could not create PDF.'}}})
 ipcMain.handle('nova:toggle-fullscreen',()=>{if(!mainWindow||mainWindow.isDestroyed())return false;mainWindow.setFullScreen(!mainWindow.isFullScreen());return mainWindow.isFullScreen()})
@@ -340,7 +338,6 @@ function handleZoomShortcut(event, input, tabId) {
   return true
 }
 
-function applyDefaultFontSize(view) { if (!view || view.webContents.isDestroyed()) return; const percent = defaultFontSizePercent; view.webContents.executeJavaScript(`(()=>{const root=document.documentElement;if(root){if(${percent}===100)root.style.removeProperty('font-size');else root.style.setProperty('font-size','${percent}%','important')}})()`).catch(()=>{}) }
 function getView(tabId) { return views.get(String(tabId)) }function getView(tabId) { return views.get(String(tabId)) }
 
 function ensureView(tabId, incognito = false) {
@@ -391,7 +388,7 @@ function ensureView(tabId, incognito = false) {
   view.webContents.on('audio-state-changed', (_event, audible) => publishAudioState(audible))
   view.webContents.on('media-started-playing', () => publishAudioState(true))
   view.webContents.on('media-paused', () => publishAudioState(false))
-  view.webContents.on('did-finish-load', () => { publishAudioState(); applyDefaultFontSize(view) })
+  view.webContents.on('did-finish-load', () => publishAudioState())
   view.webContents.on('page-title-updated', (_event, title) => sendToRenderer('nova:page-title', { tabId: id, title }))
   view.webContents.on('page-favicon-updated', (_event, favicons) => {
     const favicon = Array.isArray(favicons) ? favicons[0] : undefined
