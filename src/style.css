@@ -113,3 +113,26 @@
 @media(max-width:700px){.bookmarks-bar .bookmarks-action{padding:0 7px;font-size:9px}.quick-folder-form input{width:78px}}
 
 .bookmarks-actions-right{margin-left:auto;display:flex;align-items:center;gap:7px;flex:0 0 auto}
+
+
+/* Bookmark folder creation dialog */
+.folder-dialog{width:min(520px,100%);max-height:min(680px,78vh);display:flex;flex-direction:column;overflow:hidden;border:1px solid #46516b;border-radius:16px;background:#171e2c;box-shadow:0 25px 90px #000b}
+.folder-dialog form{display:flex;flex-direction:column;min-height:0;padding:16px}
+.folder-name-label{display:flex;flex-direction:column;gap:7px;color:#cbd3e2;font-size:11px;font-weight:600}
+.folder-name-label input{height:38px;border:1px solid #3a455b;border-radius:9px;background:#0e1420;color:#f1f2fa;padding:0 11px;outline:none;font:12px 'DM Sans'}
+.folder-name-label input:focus{border-color:#8175dc}
+.folder-current-option{display:flex;align-items:center;gap:9px;margin:14px 0 4px;padding:10px;border:1px solid #353e55;border-radius:9px;color:#cbd3e2;font-size:11px}
+.folder-current-option input,.folder-bookmark-option input{accent-color:#8175dc}
+.folder-existing-heading{display:flex;flex-direction:column;gap:4px;margin:15px 0 8px;color:#edf0fa;font-size:12px;font-weight:600}
+.folder-existing-heading small{color:#8995aa;font-size:10px;font-weight:400}
+.folder-existing-list{min-height:70px;max-height:250px;overflow:auto;border:1px solid #30394d;border-radius:10px;padding:4px}
+.folder-bookmark-option{display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:7px;cursor:pointer}
+.folder-bookmark-option:hover{background:#252e42}
+.folder-bookmark-option>img{width:16px;height:16px;object-fit:contain}
+.folder-bookmark-option>span{min-width:0;display:flex;flex-direction:column;gap:3px}
+.folder-bookmark-option b{font-size:11px;color:#e9edf6;font-weight:500}
+.folder-bookmark-option small{font-size:9px;color:#8995aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-no-bookmarks{padding:15px;text-align:center;color:#929eb3;font-size:11px}
+.folder-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.folder-create-submit{border:1px solid #8175dc;border-radius:9px;background:#665bc0;color:white;padding:9px 13px;font:600 11px 'DM Sans';cursor:pointer}
+.folder-create-submit:hover{background:#8175dc}
