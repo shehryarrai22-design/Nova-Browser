@@ -1,4 +1,4 @@
-const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clipboard, dialog, nativeImage } = require('electron')
+const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clipboard, dialog, nativeImage, safeStorage } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 
@@ -65,6 +65,56 @@ ipcMain.handle('nova:clear-download-history', (_event, ids) => {
   persistDownloads()
   persistDismissedDownloads()
   return true
+})
+
+const passwordVaultPath = path.join(app.getPath('userData'), 'nova-passwords.enc')
+function readPasswordVault() {
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Secure password storage is unavailable. Set up your Linux keyring and restart Nova Browser.')
+  try {
+    const encrypted = fs.readFileSync(passwordVaultPath)
+    return JSON.parse(safeStorage.decryptString(encrypted))
+  } catch (error) {
+    if (error.code === 'ENOENT') return []
+    throw error
+  }
+}
+function writePasswordVault(items) {
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Secure password storage is unavailable. Set up your Linux keyring and restart Nova Browser.')
+  fs.mkdirSync(path.dirname(passwordVaultPath), { recursive: true })
+  const encrypted = safeStorage.encryptString(JSON.stringify(items))
+  fs.writeFileSync(passwordVaultPath, encrypted, { mode: 0o600 })
+}
+ipcMain.handle('nova:get-passwords', () => {
+  try { return { ok:true, passwords:readPasswordVault() } }
+  catch (error) { return { ok:false, message:error.message || 'Could not read saved passwords.' } }
+})
+ipcMain.handle('nova:save-password', (_event, item = {}) => {
+  try {
+    if (typeof item.website !== 'string' || typeof item.username !== 'string' || typeof item.password !== 'string' || !item.website.trim() || !item.username.trim() || !item.password) return { ok:false, message:'Enter a website, username and password.' }
+    let parsed
+    try { parsed = new URL(item.website.trim()) } catch { return { ok:false, message:'Enter a valid website address.' } }
+    if (!['http:','https:'].includes(parsed.protocol)) return { ok:false, message:'Only HTTP and HTTPS websites can be saved.' }
+    const passwords = readPasswordVault()
+    const existing = passwords.findIndex(entry => entry.website === parsed.origin && entry.username === item.username.trim())
+    const password = { id:existing >= 0 ? passwords[existing].id : require('node:crypto').randomUUID(), website:parsed.origin, username:item.username.trim(), password:item.password }
+    if (existing >= 0) passwords[existing] = password
+    else passwords.unshift(password)
+    writePasswordVault(passwords)
+    return { ok:true, password }
+  } catch (error) { return { ok:false, message:error.message || 'Could not save password.' } }
+})
+ipcMain.handle('nova:delete-password', (_event, id) => {
+  try {
+    if (typeof id !== 'string') return { ok:false, message:'Invalid saved password.' }
+    const passwords = readPasswordVault().filter(item => item.id !== id)
+    writePasswordVault(passwords)
+    return { ok:true }
+  } catch (error) { return { ok:false, message:error.message || 'Could not delete password.' } }
+})
+ipcMain.handle('nova:copy-text', (_event, value) => {
+  if (typeof value !== 'string') return { ok:false, message:'Invalid text.' }
+  clipboard.writeText(value)
+  return { ok:true }
 })
 
 ipcMain.handle('nova:get-cookies', async () => {
