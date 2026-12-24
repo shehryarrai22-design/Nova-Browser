@@ -384,3 +384,12 @@
 .tab-strip>.add-tab:hover,.tab-strip>.window-actions button:hover{background:#20283a}
 .tab-strip>.tab{flex-shrink:1}
 
+
+
+/* Tabs automatically narrow as more tabs are opened */
+.tab-strip>.tab{min-width:52px;flex:1 1 140px;padding-left:7px;padding-right:7px;gap:5px}
+.tab-strip>.tab>span{min-width:0}
+.tab-strip>.tab i{flex:0 0 auto}
+.tab-strip>.tab-group{min-width:0;flex:0 1 auto}
+.tab-strip>.tab-group .tab{min-width:52px;flex:1 1 120px;padding-left:7px;padding-right:7px;gap:5px}
+.tab-strip>.tab-group .tab>span{min-width:0}
