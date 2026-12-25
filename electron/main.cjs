@@ -2,7 +2,8 @@ const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clip
 const path = require('node:path')
 const fs = require('node:fs')
 
-const views = new Map()\nconst bsuDisplayUrls = new Map()
+const views = new Map()
+const bsuDisplayUrls = new Map()
 const attachedViewIds = new Set()
 const incognitoTabIds = new Set()
 const pageFavicons = new Map()
