@@ -21,16 +21,16 @@ export function compileBSU(source: string): BSUResult {
     }
     if (name === 'bsu-heading') { const level = Math.max(1,Math.min(6,Number(readAttribute(attrs,'level') || 1))); output.push('<h'+level+'>'); stack.push(name+':'+level); continue }
     if (!tags[name]) throw new Error('Unknown BSU tag: ' + name + '.')
-    if (name === 'bsu-page') { title = readAttribute(attrs,'title') || title; output.push('<main class="bsu-page">') }
-    else if (name === 'bsu-button') output.push('<button type="button" class="bsu-button">')
+    if (name === 'bsu-page') { title = readAttribute(attrs,'title') || title; output.push('<main>') }
+    else if (name === 'bsu-button') output.push('<button type="button">')
     else if (name === 'bsu-link') {
       const href = readAttribute(attrs,'href'); let safeHref = '#'
       try { const url = new URL(href); if (url.protocol === 'http:' || url.protocol === 'https:') safeHref = url.href } catch {}
-      output.push('<a class="bsu-link" href="' + escapeHtml(safeHref) + '" target="_blank" rel="noopener noreferrer">')
-    } else output.push('<p class="bsu-text">')
+      output.push('<a href="' + escapeHtml(safeHref) + '">')
+    } else output.push('<p>')
     stack.push(name)
   }
   if (stack.length) throw new Error('BSU file has an unclosed tag: ' + stack[stack.length-1] + '.')
-  const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+'</title><style>*{box-sizing:border-box}body{margin:0;padding:48px 24px;background:#f5f7fb;color:#182033;font:16px/1.6 system-ui,sans-serif}.bsu-page{max-width:900px;margin:40px auto;padding:40px;background:#fff;border:1px solid #e5e9f2;border-radius:20px;box-shadow:0 12px 40px #1b2b4a12}h1,h2,h3,h4,h5,h6{line-height:1.2;margin:0 0 18px}.bsu-text{margin:0 0 18px;color:#536078}.bsu-button{border:0;border-radius:10px;padding:11px 18px;background:#6558e8;color:white;font:inherit;cursor:pointer}.bsu-link{display:inline-block;margin-left:14px;color:#5548d9;text-decoration:none;font-weight:600}.bsu-link:hover{text-decoration:underline}</style></head><body>'+output.join('')+'</body></html>'
+  const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+'</title></head><body>'+output.join('')+'</body></html>'
   return {html,title}
 }
