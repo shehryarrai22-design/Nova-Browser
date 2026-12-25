@@ -306,6 +306,12 @@ function createWindow() {
   // Keep the browser interface at 100%; route zoom shortcuts to the active webpage.
   mainWindow.webContents.setZoomFactor(1)
   mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && (input.control || input.meta) && String(input.key || '').toLowerCase() === 'r') {
+      event.preventDefault()
+      const view = getView(activeTabId)
+      if (view && !view.webContents.isDestroyed()) view.webContents.reload()
+      return
+    }
     if (input.type === 'keyDown' && (String(input.key || '').toLowerCase() === 'f12' || ((input.control || input.meta) && input.shift && String(input.key || '').toLowerCase() === 'i'))) {
       const view = getView(activeTabId)
       if (view && !view.webContents.isDestroyed()) {
@@ -374,6 +380,11 @@ function ensureView(tabId, incognito = false) {
   view.webContents.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return
     const key = String(input.key || '').toLowerCase()
+    if ((input.control || input.meta) && key === 'r') {
+      event.preventDefault()
+      if (!view.webContents.isDestroyed()) view.webContents.reload()
+      return
+    }
     if (key === 'f12' || ((input.control || input.meta) && input.shift && key === 'i')) {
       event.preventDefault()
       if (view.webContents.isDevToolsOpened()) view.webContents.closeDevTools()
