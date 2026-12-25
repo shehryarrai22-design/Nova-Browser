@@ -547,6 +547,7 @@ ipcMain.handle('nova:navigate', async (_event, { tabId, url, incognito = false }
   if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) throw new Error('Only HTTP and HTTPS websites are supported.')
   const view = ensureView(tabId, Boolean(incognito))
   activateView(tabId)
+  bsuDisplayUrls.delete(String(tabId))
   await view.webContents.loadURL(url)
   return true
 })
