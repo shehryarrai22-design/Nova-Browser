@@ -12,7 +12,7 @@ function readAttribute(source: string, name: string) {
 }
 
 function lineAt(source: string, index: number) {
-  return source.slice(0, index).split(/\\r\\n|\\r|\\n/).length
+  return source.slice(0, index).split(/\r\n|\r|\n/).length
 }
 
 function fail(line: number, message: string): never {
@@ -23,7 +23,7 @@ export function compileBSU(source: string): BSUResult {
   if (source.length > 2000000) throw new Error('This BSU file is too large to open.')
 
   // Catch unfinished BSU tags instead of silently treating them as plain text.
-  const incompleteTag = /<\\/?bsu-[^>\\r\\n]*(?:\\r?\\n|$)/gi
+  const incompleteTag = /<\/?bsu-[^>\r\n]*(?:\r?\n|$)/gi
   for (const match of source.matchAll(incompleteTag)) {
     fail(lineAt(source, match.index ?? 0), 'incomplete tag. Check that the tag has a closing >.')
   }
@@ -37,7 +37,7 @@ export function compileBSU(source: string): BSUResult {
     'bsu-button': 'button',
     'bsu-link': 'a'
   }
-  const tokenPattern = /<\\/?bsu-[a-z-]+\\b[^>]*>|[^<]+|<(?!\\/?bsu-)[^>]*>/gi
+  const tokenPattern = /<\/?bsu-[a-z-]+\b[^>]*>|[^<]+|<(?!\/?bsu-)[^>]*>/gi
 
   for (const found of source.matchAll(tokenPattern)) {
     const token = found[0]
@@ -47,7 +47,7 @@ export function compileBSU(source: string): BSUResult {
       continue
     }
 
-    const match = token.match(/^<\\s*(\\/)?\\s*(bsu-[a-z-]+)\\b([^>]*)>$/i)
+    const match = token.match(/^<\s*(\/)?\s*(bsu-[a-z-]+)\b([^>]*)>$/i)
     if (!match) {
       output.push(escapeHtml(token))
       continue
