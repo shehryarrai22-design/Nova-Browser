@@ -292,7 +292,8 @@ function createWindow() {
     minHeight: 620,
     backgroundColor: '#0b1020',
     show: false,
-    title: 'Nova Browser',
+    title: `Nova Browser v${app.getVersion()}`,
+    icon: nativeImage.createFromPath(path.join(__dirname, 'nova-icon.svg')),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -713,6 +714,8 @@ ipcMain.handle('nova:open-downloads-folder', () => shell.openPath(app.getPath('d
 ipcMain.handle('nova:open-external', (_event, url) => {
   if (typeof url === 'string' && /^https?:\/\//i.test(url)) return shell.openExternal(url)
 })
+
+app.setName('Nova Browser')
 
 app.whenReady().then(() => {
   const permissionNames = new Set(['media','geolocation','notifications','clipboard-read'])
