@@ -2,7 +2,7 @@ const { app, BrowserWindow, WebContentsView, ipcMain, shell, session, Menu, clip
 const path = require('node:path')
 const fs = require('node:fs')
 
-const views = new Map()
+const views = new Map()\nconst bsuDisplayUrls = new Map()
 const attachedViewIds = new Set()
 const incognitoTabIds = new Set()
 const pageFavicons = new Map()
@@ -440,8 +440,8 @@ function ensureView(tabId, incognito = false) {
       }
     } catch {}
   })
-  view.webContents.on('did-navigate', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url }))
-  view.webContents.on('did-navigate-in-page', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url }))
+  view.webContents.on('did-navigate', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url: bsuDisplayUrls.get(String(id)) || url }))
+  view.webContents.on('did-navigate-in-page', (_event, url) => sendToRenderer('nova:page-url', { tabId: id, url: bsuDisplayUrls.get(String(id)) || url }))
   let crashRecoveryAttempted = false
   view.webContents.on('did-fail-load', (_event, code, description, validatedURL, isMainFrame) => {
     // Chromium reports -3 when a navigation is intentionally replaced or cancelled.
@@ -548,6 +548,27 @@ ipcMain.handle('nova:navigate', async (_event, { tabId, url, incognito = false }
   activateView(tabId)
   await view.webContents.loadURL(url)
   return true
+})
+ipcMain.handle('nova:pick-bsu-file', async () => {
+  const choice = await dialog.showOpenDialog(mainWindow, { title: 'Open BSU file', properties: ['openFile'], filters: [{ name: 'Browser Structure Unit', extensions: ['bsu'] }] })
+  if (choice.canceled || !choice.filePaths[0]) return { cancelled: true }
+  const filePath = choice.filePaths[0]
+  const content = await fs.promises.readFile(filePath, 'utf8')
+  return { cancelled: false, name: path.basename(filePath), content }
+})
+ipcMain.handle('nova:load-bsu', async (_event, { tabId, html, filename, incognito = false } = {}) => {
+  if (typeof html !== 'string' || !html.startsWith('<!doctype html>') || html.length > 3_000_000) return { ok: false, message: 'Invalid BSU document.' }
+  const view = ensureView(tabId, Boolean(incognito))
+  activateView(tabId)
+  const displayUrl = 'bsu://' + encodeURIComponent(String(filename || 'document.bsu'))
+  bsuDisplayUrls.set(String(tabId), displayUrl)
+  try {
+    await view.webContents.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html))
+    return { ok: true, url: displayUrl }
+  } catch (error) {
+    bsuDisplayUrls.delete(String(tabId))
+    return { ok: false, message: error?.message || 'Could not render the BSU document.' }
+  }
 })
 ipcMain.handle('nova:activate-tab', (_event, tabId) => { activateView(tabId) })
 ipcMain.handle('nova:toggle-dev-tools', (_event, tabId) => {
