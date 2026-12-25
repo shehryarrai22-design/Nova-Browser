@@ -4,6 +4,7 @@ const fs = require('node:fs')
 
 const views = new Map()
 const bsuDisplayUrls = new Map()
+const bsuFilePaths = new Map()
 const attachedViewIds = new Set()
 const incognitoTabIds = new Set()
 const pageFavicons = new Map()
@@ -559,6 +560,7 @@ ipcMain.handle('nova:navigate', async (_event, { tabId, url, incognito = false }
   const view = ensureView(tabId, Boolean(incognito))
   activateView(tabId)
   bsuDisplayUrls.delete(String(tabId))
+  bsuFilePaths.delete(String(tabId))
   await view.webContents.loadURL(url)
   return true
 })
@@ -567,14 +569,15 @@ ipcMain.handle('nova:pick-bsu-file', async () => {
   if (choice.canceled || !choice.filePaths[0]) return { cancelled: true }
   const filePath = choice.filePaths[0]
   const content = await fs.promises.readFile(filePath, 'utf8')
-  return { cancelled: false, name: path.basename(filePath), content }
+  return { cancelled: false, name: path.basename(filePath), path: filePath, content }
 })
-ipcMain.handle('nova:load-bsu', async (_event, { tabId, html, filename, incognito = false } = {}) => {
+ipcMain.handle('nova:load-bsu', async (_event, { tabId, html, filename, incognito = false, filePath } = {}) => {
   if (typeof html !== 'string' || !html.startsWith('<!doctype html>') || html.length > 3_000_000) return { ok: false, message: 'Invalid BSU document.' }
   const view = ensureView(tabId, Boolean(incognito))
   activateView(tabId)
   const displayUrl = 'bsu://' + encodeURIComponent(String(filename || 'document.bsu'))
   bsuDisplayUrls.set(String(tabId), displayUrl)
+  if (typeof filePath === 'string' && path.isAbsolute(filePath) && path.extname(filePath).toLowerCase() === '.bsu') bsuFilePaths.set(String(tabId), filePath)
   try {
     await view.webContents.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html))
     return { ok: true, url: displayUrl }
@@ -582,6 +585,12 @@ ipcMain.handle('nova:load-bsu', async (_event, { tabId, html, filename, incognit
     bsuDisplayUrls.delete(String(tabId))
     return { ok: false, message: error?.message || 'Could not render the BSU document.' }
   }
+})
+ipcMain.handle('nova:read-bsu-file', async (_event, tabId) => {
+  const filePath = bsuFilePaths.get(String(tabId))
+  if (!filePath) return { ok:false, message:'No BSU file is associated with this tab.' }
+  try { return { ok:true, content:await fs.promises.readFile(filePath, 'utf8') } }
+  catch (error) { return { ok:false, message:error?.message || 'Could not read the BSU file. Check that it still exists.' } }
 })
 ipcMain.handle('nova:activate-tab', (_event, tabId) => { activateView(tabId) })
 ipcMain.handle('nova:toggle-dev-tools', (_event, tabId) => {
@@ -621,6 +630,8 @@ ipcMain.handle('nova:close-tab', async (_event, tabId) => {
   const view = views.get(id)
   if (!view) return
   if (mainWindow && mainWindow.contentView.children.includes(view)) mainWindow.contentView.removeChildView(view)
+  bsuFilePaths.delete(id)
+  bsuDisplayUrls.delete(id)
   attachedViewIds.delete(id)
   // Release per-tab metadata alongside the WebContents so closed tabs do not
   // leave favicon and activity records accumulating during long sessions.
