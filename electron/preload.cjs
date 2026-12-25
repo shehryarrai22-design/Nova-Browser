@@ -38,7 +38,9 @@ contextBridge.exposeInMainWorld('novaDesktop', {
     ipcRenderer.on('nova:protection-stats', listener)
     return () => ipcRenderer.removeListener('nova:protection-stats', listener)
   },
-  navigate: (tabId, url, incognito = false) => ipcRenderer.invoke('nova:navigate', { tabId, url, incognito }),\n  pickBSUFile: () => ipcRenderer.invoke('nova:pick-bsu-file'),\n  loadBSU: (tabId, html, filename, incognito = false) => ipcRenderer.invoke('nova:load-bsu', { tabId, html, filename, incognito }),
+  navigate: (tabId, url, incognito = false) => ipcRenderer.invoke('nova:navigate', { tabId, url, incognito }),
+  pickBSUFile: () => ipcRenderer.invoke('nova:pick-bsu-file'),
+  loadBSU: (tabId, html, filename, incognito = false) => ipcRenderer.invoke('nova:load-bsu', { tabId, html, filename, incognito }),
   activateTab: (tabId) => ipcRenderer.invoke('nova:activate-tab', tabId),
   activateSplitTabs: (tabIds) => ipcRenderer.invoke('nova:activate-split-tabs', tabIds),
   setViewBounds: (tabId, bounds) => ipcRenderer.invoke('nova:set-view-bounds', { tabId, bounds }),
