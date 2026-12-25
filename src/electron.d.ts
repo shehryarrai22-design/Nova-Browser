@@ -3,7 +3,9 @@ declare global {
   interface Window {
     novaDesktop?: {
       isDesktop: true
-      navigate: (tabId: number, url: string) => Promise<boolean>\n      pickBSUFile: () => Promise<{ cancelled: boolean; name: string; content: string } | { cancelled: true }>\n      loadBSU: (tabId: number, html: string, filename: string, incognito?: boolean) => Promise<{ ok: boolean; url?: string; message?: string }>
+      navigate: (tabId: number, url: string) => Promise<boolean>
+      pickBSUFile: () => Promise<{ cancelled: boolean; name: string; content: string } | { cancelled: true }>
+      loadBSU: (tabId: number, html: string, filename: string, incognito?: boolean) => Promise<{ ok: boolean; url?: string; message?: string }>
       activateTab: (tabId: number | null) => Promise<void>
       closeTab: (tabId: number) => Promise<void>
       setBounds: (bounds: { x: number; y: number; width: number; height: number }) => Promise<void>
