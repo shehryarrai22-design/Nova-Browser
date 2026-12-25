@@ -9,7 +9,7 @@ const HTML_TAGS = new Set((
   'link main map mark menu meta meter nav noscript object ol optgroup option output p picture pre progress ' +
   'q rp rt ruby s samp script search section select slot small source span strong style sub summary sup ' +
   'table tbody td template textarea tfoot th thead time title tr track u ul var video wbr'
-).split(/\\s+/))
+).split(/\s+/))
 
 const VOID_TAGS = new Set(['area','base','br','col','embed','hr','img','input','link','meta','source','track','wbr'])
 const URL_ATTRIBUTES = new Set(['href','src','action','formaction','poster','cite','xlink:href'])
@@ -19,7 +19,7 @@ function escapeHtml(value: string) {
 }
 
 function lineAt(source: string, index: number) {
-  return source.slice(0, index).split(/\\r\\n|\\r|\\n/).length
+  return source.slice(0, index).split(/\r\n|\r|\n/).length
 }
 
 function fail(line: number, message: string): never {
@@ -41,16 +41,16 @@ function findTagEnd(source: string, start: number) {
 function safeUrl(value: string, attribute: string) {
   const trimmed = value.trim()
   if (!trimmed) return ''
-  if (/^(https?:|mailto:|tel:|#|\\/)/i.test(trimmed)) return trimmed
+  if (/^(https?:|mailto:|tel:|#|\/)/i.test(trimmed)) return trimmed
   if (attribute === 'src' || attribute === 'poster') {
-    if (/^data:image\\/(png|jpeg|gif|webp|svg\\+xml);/i.test(trimmed)) return trimmed
+    if (/^data:image\/(png|jpeg|gif|webp|svg\+xml);/i.test(trimmed)) return trimmed
   }
   return ''
 }
 
 function parseAttributes(source: string, line: number) {
   const attrs: string[] = []
-  const pattern = /([^\\s=/>]+)(?:\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\x60]+)))?/g
+  const pattern = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\x60]+)))?/g
   let match: RegExpExecArray | null
   while ((match = pattern.exec(source))) {
     const name = match[1].toLowerCase()
@@ -99,14 +99,14 @@ export function compileBSU(source: string): BSUResult {
 
     const end = findTagEnd(source, open)
     if (end < 0) {
-      if (/^<\\/?bsu-/i.test(source.slice(open))) fail(lineAt(source, open), 'incomplete tag. Check that the tag has a closing >.')
+      if (/^<\/?bsu-/i.test(source.slice(open))) fail(lineAt(source, open), 'incomplete tag. Check that the tag has a closing >.')
       output.push('&lt;')
       cursor = open + 1
       continue
     }
 
     const token = source.slice(open, end + 1)
-    const match = token.match(/^<\\s*(\\/)?\\s*(bsu-[a-z0-9-]+)\\b([\\s\\S]*?)>$/i)
+    const match = token.match(/^<\s*(\/)?\s*(bsu-[a-z0-9-]+)\b([\s\S]*?)>$/i)
     if (!match) {
       output.push(escapeHtml(token))
       cursor = end + 1
@@ -117,13 +117,15 @@ export function compileBSU(source: string): BSUResult {
     const name = match[2].toLowerCase()
     const rawAttrs = match[3] || ''
     const line = lineAt(source, open)
-    const tagName = name.slice(4)
+    const requestedName = name.slice(4)
+    const aliases: Record<string, string> = { image:'img', paragraph:'p', container:'div', list:'ul', item:'li', 'ordered-list':'ol', 'unordered-list':'ul', heading:'h1', text:'p', link:'a', page:'main' }
+    const tagName = aliases[requestedName] || requestedName
 
-    if (!HTML_TAGS.has(tagName) && tagName !== 'page' && tagName !== 'heading' && tagName !== 'text' && tagName !== 'link') {
+    if (!HTML_TAGS.has(tagName) && !['page','heading','text','link','image','paragraph','container','list','item','ordered-list','unordered-list'].includes(requestedName)) {
       fail(line, 'unknown BSU element <' + name + '>.')
     }
 
-    const outputName = tagName === 'page' ? 'main' : tagName === 'text' ? 'p' : tagName === 'link' ? 'a' : tagName === 'heading' ? 'h1' : tagName
+    const outputName = tagName
 
     if (closing) {
       const expected = stack[stack.length - 1]
@@ -135,17 +137,17 @@ export function compileBSU(source: string): BSUResult {
       continue
     }
 
-    if (VOID_TAGS.has(tagName) && /\\/\\s*$/.test(rawAttrs)) {
+    if (VOID_TAGS.has(tagName) && /\/\s*$/.test(rawAttrs)) {
       // Self-closing syntax is accepted for void elements.
     }
 
-    let attrsSource = rawAttrs.replace(/\\/\\s*$/, '')
+    let attrsSource = rawAttrs.replace(/\/\s*$/, '')
     let attrs = ''
-    if (tagName === 'heading') {
-      const levelMatch = attrsSource.match(/\\blevel\\s*=\\s*(?:"([1-6])"|'([1-6])'|([1-6]))/i)
+    if (requestedName === 'heading') {
+      const levelMatch = attrsSource.match(/\blevel\s*=\s*(?:"([1-6])"|'([1-6])'|([1-6]))/i)
       const level = Number(levelMatch?.[1] ?? levelMatch?.[2] ?? levelMatch?.[3] ?? 1)
       if (!Number.isInteger(level) || level < 1 || level > 6) fail(line, 'bsu-heading level must be a number from 1 to 6.')
-      attrsSource = attrsSource.replace(/\\blevel\\s*=\\s*(?:"[1-6]"|'[1-6]'|[1-6])/i, '')
+      attrsSource = attrsSource.replace(/\blevel\s*=\s*(?:"[1-6]"|'[1-6]'|[1-6])/i, '')
       attrs = parseAttributes(attrsSource, line)
       output.push('<h' + level + attrs + '>')
       stack.push({ name, outputName: 'h' + level, line, voidTag: false })
@@ -153,18 +155,18 @@ export function compileBSU(source: string): BSUResult {
       continue
     }
 
-    if (tagName === 'page') {
-      const titleMatch = attrsSource.match(/\\btitle\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s]+))/i)
+    if (requestedName === 'page') {
+      const titleMatch = attrsSource.match(/\btitle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))/i)
       title = titleMatch?.[1] ?? titleMatch?.[2] ?? titleMatch?.[3] ?? title
-      attrsSource = attrsSource.replace(/\\btitle\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s]+)/i, '')
+      attrsSource = attrsSource.replace(/\btitle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s]+)/i, '')
     }
 
     attrs = parseAttributes(attrsSource, line)
-    if (tagName === 'link') {
-      const hrefMatch = attrsSource.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s]+))/i)
+    if (requestedName === 'link') {
+      const hrefMatch = attrsSource.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))/i)
       const href = hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? ''
       if (!href || !safeUrl(href, 'href')) fail(line, 'bsu-link needs a valid href URL.')
-      attrs = parseAttributes(attrsSource, line).replace(/\\s+target="[^"]*"/i, '').replace(/\\s+rel="[^"]*"/i, '') + ' target="_blank" rel="noopener noreferrer"'
+      attrs = parseAttributes(attrsSource, line).replace(/\s+target="[^"]*"/i, '').replace(/\s+rel="[^"]*"/i, '') + ' target="_blank" rel="noopener noreferrer"'
     }
 
     const isVoid = VOID_TAGS.has(tagName)
